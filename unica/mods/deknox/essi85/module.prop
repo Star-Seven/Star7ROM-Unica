@@ -1,0 +1,4 @@
+id=deknox
+name=Nuke Knox
+author=salvogiangri, alex41370, ExtremeXT, PeterKnetch93
+description=Knox removal, split into per-group switches. Enabled: 10-knoxguard (paired with the knoxpatch SystemServer service-start bypass), 19-zerotrust and 21-knox-apks (pure app removal); every other group stays off.

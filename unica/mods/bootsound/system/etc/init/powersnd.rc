@@ -1,0 +1,30 @@
+# { Rune.SEC_AUDIO_POWER_SOUND
+# Official firmware is silent by default. Seed false only when the user has
+# never touched the toggle; an explicit Settings value always wins.
+on post-fs-data
+    setprop persist.sys.unica.bootsound ${persist.sys.unica.bootsound:-false}
+
+# Samsung's bootanimation opens /system/media/audio/ui/PowerOn.ogg directly, so
+# gating the powersnd service alone cannot silence the boot. The image's
+# PowerOn.ogg is a silent placeholder (silent by default with no runtime
+# dependency). Turning the toggle ON bind-mounts a build-staged copy of the
+# whole ui/ directory whose PowerOn.ogg is the real sound: single-file binds
+# are refused with EACCES on this kernel (see target/*/android16_compat), so
+# the swap is done at directory granularity; the overlay carries every stock
+# sound so none of the other ui/ assets are hidden.
+on property:persist.sys.unica.bootsound=true
+    mount none /system/media/audio/star7_gate_on /system/media/audio/ui bind
+
+on property:persist.sys.unica.bootsound=false
+    umount /system/media/audio/ui
+
+on property:persist.sys.unica.bootsound=true && property:service.media.powersnd=1
+    start powersnd
+
+service powersnd /system/bin/samsungpowersoundplay
+    class main
+    user audioserver
+    group system
+    disabled
+    oneshot
+# } Rune.SEC_AUDIO_POWER_SOUND

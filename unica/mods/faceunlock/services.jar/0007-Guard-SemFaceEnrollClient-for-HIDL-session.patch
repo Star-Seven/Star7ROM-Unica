@@ -1,0 +1,37 @@
+Subject: [PATCH] Guard SemFaceEnrollClient for legacy HIDL sessions
+
+diff --git a/smali/com/android/server/biometrics/sensors/face/aidl/SemFaceEnrollClient.smali b/smali/com/android/server/biometrics/sensors/face/aidl/SemFaceEnrollClient.smali
+--- a/smali/com/android/server/biometrics/sensors/face/aidl/SemFaceEnrollClient.smali
++++ b/smali/com/android/server/biometrics/sensors/face/aidl/SemFaceEnrollClient.smali
+@@ -371,0 +372,4 @@
++    instance-of v5, v3, Lcom/android/server/biometrics/sensors/face/aidl/ISessionWrapper;
++
++    if-eqz v5, :cond_legacy_hidl_session
++
+@@ -375,0 +380,6 @@
++    goto :goto_session_wrapper_checked
++
++    :cond_legacy_hidl_session
++    const/4 v3, 0x0
++
++    :goto_session_wrapper_checked
+@@ -541,0 +552,4 @@
++    instance-of v5, v1, Lcom/android/server/biometrics/sensors/face/aidl/ISessionWrapper;
++
++    if-eqz v5, :cond_not_test_hal_wrapper
++
+@@ -545,0 +560,6 @@
++    goto :goto_test_hal_value
++
++    :cond_not_test_hal_wrapper
++    const/4 v1, 0x0
++
++    :goto_test_hal_value
+@@ -673 +693 @@
+-    .locals 0
++    .locals 1
+@@ -685,0 +706,4 @@
++
++    instance-of v0, p0, Lcom/android/server/biometrics/sensors/face/aidl/ISessionWrapper;
++
++    if-eqz v0, :cond_0

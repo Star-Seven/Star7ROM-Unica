@@ -1,0 +1,22 @@
+# Remaining Knox APKs
+# No paired framework change upstream.
+
+DELETE_FROM_WORK_DIR "system" "system/priv-app/KPECore"
+DELETE_FROM_WORK_DIR "system" "system/priv-app/KnoxCore"
+DELETE_FROM_WORK_DIR "system" "system/priv-app/KnoxERAgent"
+DELETE_FROM_WORK_DIR "system" "system/priv-app/KnoxFrameBufferProvider"
+DELETE_FROM_WORK_DIR "system" "system/priv-app/KnoxNetworkFilter"
+DELETE_FROM_WORK_DIR "system" "system/priv-app/KnoxNeuralNetworkRuntime"
+DELETE_FROM_WORK_DIR "system" "system/priv-app/KnoxPushManager"
+DELETE_FROM_WORK_DIR "system" "system/priv-app/KnoxSandbox"
+DELETE_FROM_WORK_DIR "system" "system/priv-app/knoxanalyticsagent"
+DELETE_FROM_WORK_DIR "system" "system/priv-app/knoxvpnproxyhandler"
+DELETE_FROM_WORK_DIR "system" "system/etc/permissions/privapp-permissions-com.knox.vpn.proxyhandler.xml"
+DELETE_FROM_WORK_DIR "system" "system/etc/permissions/privapp-permissions-com.samsung.android.knox.analytics.uploader.xml"
+DELETE_FROM_WORK_DIR "system" "system/etc/permissions/privapp-permissions-com.samsung.android.knox.app.networkfilter.xml"
+DELETE_FROM_WORK_DIR "system" "system/etc/permissions/privapp-permissions-com.samsung.android.knox.er.xml"
+DELETE_FROM_WORK_DIR "system" "system/etc/permissions/privapp-permissions-com.samsung.android.knox.kfbp.xml"
+DELETE_FROM_WORK_DIR "system" "system/etc/permissions/privapp-permissions-com.samsung.android.knox.knnr.xml"
+DELETE_FROM_WORK_DIR "system" "system/etc/permissions/privapp-permissions-com.samsung.android.knox.kpecore.xml"
+DELETE_FROM_WORK_DIR "system" "system/etc/permissions/privapp-permissions-com.samsung.android.knox.pushmanager.xml"
+DELETE_FROM_WORK_DIR "system" "system/etc/permissions/privapp-permissions-com.samsung.android.knox.sandbox.xml"

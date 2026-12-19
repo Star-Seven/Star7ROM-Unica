@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <privapp-permissions package="com.samsung.android.bio.face.service">
+        <permission name="android.permission.INTERACT_ACROSS_USERS"/>
+        <permission name="android.permission.INTERACT_ACROSS_USERS_FULL"/>
+        <permission name="android.permission.MANAGE_USERS"/>
+        <permission name="android.permission.DUMP"/>
+        <permission name="com.samsung.android.permission.BIOMETRICS_PRIVILEGED"/>
+        <permission name="com.samsung.android.bio.face.permission.MANAGE_FACE"/>
+    </privapp-permissions>
+</permissions>

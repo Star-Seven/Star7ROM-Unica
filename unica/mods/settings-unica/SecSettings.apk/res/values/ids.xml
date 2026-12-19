@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="star7rom_banner_text" />
+    <item type="id" name="star7rom_banner_wallpaper" />
+    <id name="logo_background_view" />
+</resources>

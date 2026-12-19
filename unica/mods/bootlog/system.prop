@@ -1,0 +1,5 @@
+# Temporary debug aid, drop this module once the boot issue is closed.
+persist.logd.logpersistd=logcatd
+persist.logd.logpersistd.buffer=all
+persist.logd.logpersistd.size=65536
+persist.sys.disable_rescue=true

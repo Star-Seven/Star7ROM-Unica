@@ -1,0 +1,19 @@
+# The Android 12 libraries the face payload was built against, installed under
+# names of their own. A search path would be the other way round, but this loader
+# ignores LD_LIBRARY_PATH for the init-started daemon (the variable is in its
+# environ and the platform copies still win) and ignores DT_RUNPATH outright, so
+# the name is what decides which file gets loaded.
+#
+# old name in the A12 build           new name under /system/lib64
+libbase.so                            lbase12.so
+libgui.so                             lgui12.so
+libui.so                              lui12.so
+libstagefright_foundation.so          lstf12.so
+libnativewindow.so                    lnwin12.so
+libinput.so                           linput12.so
+libbufferhub.so                       lbufhub12.so
+libbufferhubqueue.so                  lbufq12.so
+libpdx_default_transport.so           lpdx12.so
+android.frameworks.bufferhub@1.0.so   abufhub12.so
+android.hardware.common-V2-ndk_platform.so             ahwcom12.so
+android.hardware.graphics.common-V2-ndk_platform.so    ahwgfx12.so

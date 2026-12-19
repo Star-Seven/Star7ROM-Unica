@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Star-Seven <72426083+Star-Seven@users.noreply.github.com>
+Date: Wed, 19 Nov 2026 00:00:00 +0000
+Subject: [PATCH] Bypass-ICD-verification
+
+One UI 9.5 decodes AttestParameterSpec with .locals instead of .registers, so the
+iget-boolean target register is p0. Re-anchor the stub on the QPR2 body.
+---
+
+--- a/smali/com/samsung/android/security/keystore/AttestParameterSpec.smali
++++ b/smali/com/samsung/android/security/keystore/AttestParameterSpec.smali
+@@ -222,9 +222,9 @@
+ .end method
+ 
+ .method public isVerifiableIntegrity()Z
+-    .locals 0
+-
+-    iget-boolean p0, p0, Lcom/samsung/android/security/keystore/AttestParameterSpec;->mVerifiableIntegrity:Z
+-
+-    return p0
+-.end method
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
++.end method

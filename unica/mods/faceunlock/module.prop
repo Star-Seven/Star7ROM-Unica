@@ -1,0 +1,4 @@
+id=faceunlock
+name=Software face unlock
+author=Star-Seven
+description=Software face unlock for the Exynos9825 Note10 lineup (d1/d1xks/d2s/d2x/d2xks) A17 build (Creeeeger/facePort recipe): restores the stock S721B native face engine + face HAL libs when the base is debloated of them, adds the bio.face framework AIDL + sem* + a faced service-context mapping, and wires the SELinux face chain so the base's own A17 com.samsung.android.bio.face.service runs. The module patches services.jar with a BioFaceHidlAdapter fallback and adds only the required framework compatibility methods. The system identity follows the build target, so each Note10 model keeps its own device/model/name; a per-target native/<codename>/system set overrides the shared N976N native fallback.

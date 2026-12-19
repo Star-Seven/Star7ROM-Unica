@@ -1,0 +1,34 @@
+# Platform files the face payload needs, and the checksum the reference ROM
+# ships for each. customize.sh copies them out of the target firmware instead
+# of vendoring Samsung's binaries in this repository; a checksum mismatch is
+# reported, a missing file stops the build.
+#
+# NOTE (ROUND 21): this manifest is LEGACY and NOT wired into the build.
+# customise.sh no longer extracts anything from firmware; the payload is fully
+# vendored under native/system/ (§1b/§1b2). libFaceService.so listed below with
+# the STOCK checksum must NOT be re-extracted from firmware - the shipped
+# libFaceService.so is PATCHED (facePort §7: DT_NEEDED re-pointed at private
+# A12 libutils_face.so/libstagefright_foundation_face.so + libface_shim.so) to
+# fix the createInputSurface crash. The old /system/lib64/a12 LD_PRELOAD scheme
+# and its short-named a12 shims (lgui12.so etc.) are REMOVED - facePort runs
+# faced_real against the A17 system libs.
+# dest<TAB>sha1<TAB>path inside the firmware
+bin/faced	f9c32b235b6604a4244f390a4558a550c0c1ab9a	bin/faced
+lib64/hw/face.default.so	f7931e8f5a7a4f64e0afa1fb7ced5f2726e8c3d6	lib64/hw/face.default.so
+lib64/libFaceService.so	0fa64e8797008bbee354e7103055624945548afb	lib64/libFaceService.so
+lib64/libsecfr_engine.so	c1f9935a726939ab56be73a6561aa3ede46ac226	lib64/libsecfr_engine.so
+lib64/libsecfr_model.so	c33cea6e2d217187d9b66eab435f3f9d0fd81ebd	lib64/libsecfr_model.so
+lib64/libsavscmn.so	068f96dc1741fc96e9e7a5f7c67721488d661b91	lib64/libsavscmn.so
+lib64/libteecl.so	5976fe63aa413da484d22d8d223725f1ead78399	lib64/libteecl.so
+lib64/abufhub12.so	dcecf37d4bfeca57c8f23b4eda647a5a60b7a74f	lib64/android.frameworks.bufferhub@1.0.so
+lib64/ahwcom12.so	79b12e3e5283ed1c47fd40db0bb0409dfb3ee6b6	lib64/android.hardware.common-V2-ndk_platform.so
+lib64/ahwgfx12.so	b2963e1dac1009760f31923be3b021f42a34a312	lib64/android.hardware.graphics.common-V2-ndk_platform.so
+lib64/lbase12.so	b5b6db8da9c4d187c82f2de7fa54eba43c61798d	lib64/libbase.so
+lib64/lbufhub12.so	e93c54c0aba82c0f640eba35a02ec70750d1377d	lib64/libbufferhub.so
+lib64/lbufq12.so	80d249dc09fff64a8c7adcf38b0c19c7074f9206	lib64/libbufferhubqueue.so
+lib64/lgui12.so	4ed75100d05b6449839f2a649edffd113ddd55c7	lib64/libgui.so
+lib64/linput12.so	aa3ec59561f955a532766d0d2d18848245be57d6	lib64/libinput.so
+lib64/lnwin12.so	abf8ffbc64417fb3674fafd05e837d8006183c25	lib64/libnativewindow.so
+lib64/lpdx12.so	bf88ec786ceeac48df0d5abe976e08532fb92499	lib64/libpdx_default_transport.so
+lib64/lstf12.so	db59f27a21ad0c5499b6a305587a10764da6a76e	lib64/libstagefright_foundation.so
+lib64/lui12.so	39d9aa11dd88146409597f718c7b2dddf0831548	lib64/libui.so

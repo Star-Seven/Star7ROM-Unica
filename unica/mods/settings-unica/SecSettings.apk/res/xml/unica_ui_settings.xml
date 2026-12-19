@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen android:title="@string/unica_ui_settings_title" settings:hierarchicalParentFragment="io.mesalabs.unica.settings.UnicaSettingsFragment" settings:topLevelPreferenceKey="unica_ui_settings"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:settings="http://schemas.android.com/apk/res-auto">
+    <com.android.settings.widget.ValidatedEditTextPreference android:title="@string/star7rom_custom_product_name_title" android:key="device_name" android:summary="@string/summary_placeholder" android:order="1" settings:controller="io.mesalabs.unica.settings.DeviceNamePreferenceController" />
+    <androidx.preference.SecPreferenceCategory />
+    <androidx.preference.SecSwitchPreference android:title="@string/unica_vulkan_title" android:key="unica_vulkan" android:summary="@string/unica_vulkan_summary" settings:controller="io.mesalabs.unica.settings.ui.VulkanPreferenceController" />
+    <androidx.preference.SecPreferenceCategory />
+    <androidx.preference.SecSwitchPreference android:title="@string/unica_boot_sound_title" android:key="unica_boot_sound" settings:controller="io.mesalabs.unica.settings.ui.BootSoundPreferenceController" />
+    <androidx.preference.SecPreferenceCategory />
+    <androidx.preference.SecDropDownPreference android:title="@string/unica_launcher_anim_type_title" android:key="unica_launcher_anim_type" android:summary="%s" settings:controller="io.mesalabs.unica.settings.ui.LauncherAnimationTypePreferenceController" />
+</PreferenceScreen>
