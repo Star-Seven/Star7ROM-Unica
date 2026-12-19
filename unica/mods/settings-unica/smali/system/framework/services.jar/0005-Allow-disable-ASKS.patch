@@ -1,0 +1,31 @@
+diff --git a/smali/com/android/server/asks/ASKSManagerService.smali b/smali/com/android/server/asks/ASKSManagerService.smali
+index bf6e5d5..6d2eacc 100644
+--- a/smali/com/android/server/asks/ASKSManagerService.smali
++++ b/smali/com/android/server/asks/ASKSManagerService.smali
+@@ -952,6 +952,26 @@
+     move-object/from16 v5, p5
+ 
+     move-object/from16 v6, p6
++    const-string v14, "persist.sys.unica.asks"
++    const-string v15, "false"
++    invoke-static {v14, v15}, Landroid/os/SystemProperties;->get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++    move-result-object v14
++    const-string v15, "true"
++    invoke-virtual {v15, v14}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++    move-result v14
++    if-eqz v14, :unica_asks_continue
++    new-instance v8, Lcom/android/server/asks/RETVALUE;
++    invoke-direct {v8}, Ljava/lang/Object;-><init>()V
++    const/4 v9, 0x0
++    const/4 v10, 0x0
++    const/4 v11, 0x0
++    const/4 v12, 0x0
++    const-string v13, ""
++    const-string v14, ""
++    const/4 v15, 0x0
++    invoke-virtual/range {v8 .. v15}, Lcom/android/server/asks/RETVALUE;->set(IIIILjava/lang/String;Ljava/lang/String;Lcom/android/server/asks/MORERULES;)V
++    return-object v8
++    :unica_asks_continue
+ 
+     iget-object v7, v1, Lcom/android/server/asks/ASKSManagerService$CURPARAM;->baseCodePath:Ljava/lang/String;
+ 

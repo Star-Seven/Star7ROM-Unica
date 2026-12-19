@@ -1,0 +1,51 @@
+From: MonsterROM_NEXT <monsterrom@localhost>
+Subject: [PATCH] Apply the ROM package blocklist alongside the Samsung device policy
+
+diff --git a/smali_classes2/com/samsung/android/server/pm/install/PackageBlockListPolicy.smali b/smali_classes2/com/samsung/android/server/pm/install/PackageBlockListPolicy.smali
+--- a/smali_classes2/com/samsung/android/server/pm/install/PackageBlockListPolicy.smali
++++ b/smali_classes2/com/samsung/android/server/pm/install/PackageBlockListPolicy.smali
+@@ -9,6 +9,8 @@
+ .field public static final sIsRduDevice:Ljava/util/concurrent/atomic/AtomicBoolean;
+ 
+ .field public static sLduBlocklist:Ljava/util/HashSet;
++
++.field public static final sRomBlocklist:Ljava/util/HashSet;
+ 
+ 
+ # direct methods
+@@ -23,5 +25,17 @@
+ 
+     sput-object v0, Lcom/samsung/android/server/pm/install/PackageBlockListPolicy;->sIsRduDevice:Ljava/util/concurrent/atomic/AtomicBoolean;
+ 
++    const-string v0, "/system/etc/unica_blocklist.xml"
++
++    invoke-static {v0}, Lcom/samsung/android/server/pm/install/PmConfigParser;->parsePackages(Ljava/lang/String;)Ljava/util/List;
++
++    move-result-object v0
++
++    new-instance v1, Ljava/util/HashSet;
++
++    invoke-direct {v1, v0}, Ljava/util/HashSet;-><init>(Ljava/util/Collection;)V
++
++    sput-object v1, Lcom/samsung/android/server/pm/install/PackageBlockListPolicy;->sRomBlocklist:Ljava/util/HashSet;
++
+     return-void
+ .end method
+diff --git a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali b/smali_classes2/com/android/server/pm/InstallPackageHelper.smali
+--- a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali
++++ b/smali_classes2/com/android/server/pm/InstallPackageHelper.smali
+@@ -22521,6 +22521,14 @@
+     .catchall {:try_start_4 .. :try_end_4} :catchall_0
+ 
+     :try_start_5
++    sget-object v2, Lcom/samsung/android/server/pm/install/PackageBlockListPolicy;->sRomBlocklist:Ljava/util/HashSet;
++
++    invoke-virtual {v2, v1}, Ljava/util/HashSet;->contains(Ljava/lang/Object;)Z
++
++    move-result v2
++
++    if-nez v2, :cond_17
++
+     sget-object v2, Lcom/samsung/android/server/pm/install/PackageBlockListPolicy;->sIsRduDevice:Ljava/util/concurrent/atomic/AtomicBoolean;
+ 
+     invoke-virtual {v2}, Ljava/util/concurrent/atomic/AtomicBoolean;->get()Z

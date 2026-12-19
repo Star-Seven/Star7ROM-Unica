@@ -1,0 +1,4 @@
+id=bootlog
+name=Persistent logcat
+author=Star-Seven
+description=Disabled by default. Boot-hang analysis aid: keeps the logcat buffers in /data/misc/logd and holds off RescueParty so a failed boot can be inspected instead of rebooting. Remove the disable marker only for a base-update or cross-version boot investigation.

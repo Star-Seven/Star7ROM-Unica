@@ -1,0 +1,22 @@
+From 745747fbb5f223ad42d2561974a36ee079367eef Mon Sep 17 00:00:00 2001
+From: Utkustnr <utkuustuner@proton.me>
+Date: Fri, 6 Jun 2025 21:48:00 +0300
+Subject: [PATCH] Bypass app target SDK
+
+---
+ smali_classes2/com/android/server/pm/InstallPackageHelper.smali | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali b/smali_classes2/com/android/server/pm/InstallPackageHelper.smali
+index 3c11a3ac1..72112ba4d 100644
+--- a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali
++++ b/smali_classes2/com/android/server/pm/InstallPackageHelper.smali
+@@ -15633,7 +15633,7 @@
+ 
+     sget v15, Lcom/android/server/pm/PackageManagerService;->MIN_INSTALLABLE_TARGET_SDK:I
+ 
+-    if-lt v0, v15, :cond_18
++    goto :goto_12
+ 
+     goto :goto_12
+ 

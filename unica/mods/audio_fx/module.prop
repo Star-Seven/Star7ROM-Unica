@@ -1,0 +1,4 @@
+id=audio_fx
+name=Target audio FX
+author=Star-Seven
+description=Matches the system/vendor SoundAlive FX libraries to the target firmware and drops the donor spatializer when the target stock has none.

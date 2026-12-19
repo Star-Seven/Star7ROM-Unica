@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Samsung's PackageManager only scans /system/priv-app when PMRune
+  PM_ALLOWED_SYSTEM_PRELOAD_APPS is enabled and the package name is listed in
+  an <allowed-system-preload> entry here. Neither face unlock package is part
+  of the donor S24 FE image, so without this entry InstallPackageHelper
+  logs "Package is not in allowed list" and returns before addForInitLI(),
+  leaving the APK unscanned and FaceService unable to bind to it.
+-->
+<config>
+    <allowed-system-preload package="com.samsung.android.bio.face.service"/>
+</config>

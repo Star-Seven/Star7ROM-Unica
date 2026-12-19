@@ -1,0 +1,12 @@
+# Samsung Notes is downloaded from the Galaxy Store at build time, pinned to
+# 4.4.45.37 + SHA-256 in customize.sh. The Store no longer serves that version
+# (the fetched APK fails the checksum), so the build ABORTed. Notes is optional
+# and not part of the shipped feature set, so disable the module rather than
+# chase a moving version. Re-enable by removing this marker once a verified
+# SamsungNotes-<version>.apk is supplied in $OUT_DIR/downloads (and the pin in
+# customize.sh is updated to match).
+#
+# Note: this marker must sit in the flavour subdir, not the parent. apply_modules.sh
+# descends into $TARGET_SINGLE_SYSTEM_IMAGE before testing markers, so the parent
+# unica/mods/preload/disable does not gate this module (and the parent
+# customize.sh, the legacy unpinned downloads, never runs for essi85 targets).

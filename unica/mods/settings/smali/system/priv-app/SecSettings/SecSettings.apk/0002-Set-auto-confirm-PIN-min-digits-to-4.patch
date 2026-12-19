@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Star7ROM <star7@local>
+Subject: [PATCH] Set auto confirm PIN min digits to 4
+
+---
+diff --git a/smali_classes2/com/android/settings/password/ChooseLockPassword$ChooseLockPasswordFragment.smali b/smali_classes2/com/android/settings/password/ChooseLockPassword$ChooseLockPasswordFragment.smali
+--- a/smali_classes2/com/android/settings/password/ChooseLockPassword$ChooseLockPasswordFragment.smali
++++ b/smali_classes2/com/android/settings/password/ChooseLockPassword$ChooseLockPasswordFragment.smali
+@@ -2492,7 +2492,7 @@
+ 
+     move-result v1
+ 
+-    const/4 v2, 0x6
++    const/4 v2, 0x4
+ 
+     if-lt v1, v2, :cond_16
+ 
+
+diff --git a/smali_classes2/com/android/settings/password/ChooseLockPassword$ChooseLockPasswordFragment.smali b/smali_classes2/com/android/settings/password/ChooseLockPassword$ChooseLockPasswordFragment.smali
+--- a/smali_classes2/com/android/settings/password/ChooseLockPassword$ChooseLockPasswordFragment.smali
++++ b/smali_classes2/com/android/settings/password/ChooseLockPassword$ChooseLockPasswordFragment.smali
+@@ -6837,7 +6837,7 @@
+ 
+     if-nez p2, :cond_3
+ 
+-    const/4 p2, 0x6
++    const/4 p2, 0x4
+ 
+     if-lt p1, p2, :cond_3
+ 

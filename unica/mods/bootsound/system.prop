@@ -1,0 +1,4 @@
+# No boot-time default here: a persist.* line in build.prop is re-applied on
+# every boot and would overwrite the user's Settings toggle. The init trigger in
+# system/etc/init/powersnd.rc seeds false only when the property is unset, and
+# gates the PowerOn.ogg asset itself (Samsung bootanimation reads it directly).

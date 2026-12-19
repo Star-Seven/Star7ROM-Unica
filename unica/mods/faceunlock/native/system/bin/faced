@@ -1,0 +1,4 @@
+#!/system/bin/sh
+export LD_LIBRARY_PATH=/system/lib64/a12
+export LD_PRELOAD=/system/lib64/a12/libbase.so:/system/lib64/a12/libui.so:/system/lib64/a12/libnativewindow.so:/system/lib64/a12/libinput.so:/system/lib64/a12/android.frameworks.bufferhub@1.0.so:/system/lib64/a12/libbufferhub.so:/system/lib64/a12/libbufferhubqueue.so:/system/lib64/a12/libpdx_default_transport.so:/system/lib64/a12/android.hardware.common-V2-ndk_platform.so:/system/lib64/a12/android.hardware.graphics.common-V2-ndk_platform.so:/system/lib64/a12/libgui.so
+exec /system/bin/faced_real "$@"

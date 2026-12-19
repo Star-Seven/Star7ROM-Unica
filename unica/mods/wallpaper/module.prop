@@ -1,0 +1,4 @@
+id=wallpaper
+name=Wallpaper video re-encode
+author=Star7ROM
+description=Replaces the Infinity video wallpapers (HEVC Main10 declared as Level 5.1, which is invalid for 1440x3120@90 = 404 MP/s > Level 5.1 cap 267 MP/s, so Exynos 9825 rejects them and shows black). With ffmpeg the build re-encodes them from the APK originals to HEVC Main10 at Level 5.2 (10-bit kept, no 8-bit banding) with GOP-10 no-B-frames so InfinityWallpaper 200 ms seek holds; without ffmpeg it falls back to the checked-in H.264 8-bit clips. Shrinks wallpaper-res.apk from ~853MB. WALLPAPER_GOP optional override.

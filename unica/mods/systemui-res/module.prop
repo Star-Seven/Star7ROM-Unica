@@ -1,0 +1,4 @@
+id=systemui-res
+name=SystemUI resource fix
+author=StarSeven
+description=Declare two SystemUI private attributes (stack_max_size, viewType) that the 9.5 donor dropped from its packaged resource table, so aapt2 can relink SystemUI.

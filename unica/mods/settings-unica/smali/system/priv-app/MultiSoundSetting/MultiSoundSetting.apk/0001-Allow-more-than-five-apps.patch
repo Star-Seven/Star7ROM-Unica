@@ -1,0 +1,52 @@
+From dfb9a7cc4121b68249d801a918b16bf5f6a150b5 Mon Sep 17 00:00:00 2001
+From: Devcore94 <devcore94@users.noreply.github.com>
+Date: Sat, 22 Aug 2026 08:15:03 +0200
+Subject: [PATCH] unica: mods: settings: adapt QPR2 Multi Sound limit (9.5 rebase)
+
+The 9.5 donor keeps the same 5-app guard in SelectMultipleAppsFragment but
+replaced the footer wiring with setFooterEnabled(Z). Drop the MAX_SELECTION
+field and the updateCheckState limit block so legacy builds keep selecting
+more than five apps.
+
+---
+ .../SelectMultipleAppsFragment.smali | 19 ------------------
+ 1 file changed, 19 deletions(-)
+
+diff --git a/smali_classes2/com/samsung/android/setting/multisound/view/fragment/SelectMultipleAppsFragment.smali b/smali_classes2/com/samsung/android/setting/multisound/view/fragment/SelectMultipleAppsFragment.smali
+index a6c5821..112c5ca 100644
+--- a/smali_classes2/com/samsung/android/setting/multisound/view/fragment/SelectMultipleAppsFragment.smali
++++ b/smali_classes2/com/samsung/android/setting/multisound/view/fragment/SelectMultipleAppsFragment.smali
+@@ -22,7 +22,6 @@
+ 
+ .field private static final KEY_NEED_TO_UPDATE:Ljava/lang/String; = "need_to_update"
+ 
+-.field private static final MAX_SELECTION:I = 0x5
+ 
+ .field private static final ORDER_LAST:I = 0x7ffffffe
+ 
+@@ -2038,24 +2037,6 @@
+     goto/16 :goto_0
+ 
+     :cond_4
+-    iget-object v1, p0, Lcom/samsung/android/setting/multisound/view/fragment/SelectMultipleAppsFragment;->mSelectedAppList:Ljava/util/ArrayList;
+-
+-    invoke-virtual {v1}, Ljava/util/ArrayList;->size()I
+-
+-    move-result v1
+-
+-    const/4 v2, 0x5
+-
+-    if-lt v1, v2, :cond_5
+-
+-    iget v1, p0, Lcom/samsung/android/setting/multisound/view/fragment/SelectMultipleAppsFragment;->mMode:I
+-
+-    if-nez v1, :cond_5
+-
+-    invoke-direct {p0, v0}, Lcom/samsung/android/setting/multisound/view/fragment/SelectMultipleAppsFragment;->updateSelectApps(Z)V
+-
+-    invoke-direct {p0, v0}, Lcom/samsung/android/setting/multisound/view/fragment/SelectMultipleAppsFragment;->setFooterEnabled(Z)V
+-
+     :cond_5
+     return-void
+ .end method
+-- 2.53.0

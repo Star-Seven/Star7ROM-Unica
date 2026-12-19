@@ -1,0 +1,24 @@
+# ART compile policy for the port.
+#
+# The donor compiles with `speed-profile`, which only compiles the methods a
+# profile names. A package with no profile therefore compiles almost nothing and
+# runs on the JIT, and the port's app-open and multitask latency is exactly that
+# JIT cost. `speed` compiles every method and does not depend on a profile, so it
+# is the filter that actually removes the cost.
+#
+# Which filter matters when:
+#   * first-boot     -- runs only after a data wipe. Compiles the system packages
+#                       whose build-time OAT the ART generation change invalidated.
+#   * boot-after-ota -- the upgrade path.
+#   * bg-dexopt      -- the background job, and the one that covers a dirty
+#                       flash: the installer's cleanup step deletes
+#                       /data/app/*/*/oat/*/*, and first-boot does not re-run on
+#                       a data-preserving flash, so this job is the only thing
+#                       that recompiles those packages.
+#
+# The cost is a one-time compile: a longer first boot, a longer idle background
+# pass, and the extra disk the artifacts take. Both are bounded and paid once,
+# against a latency cost paid on every launch until they land.
+pm.dexopt.first-boot=speed
+pm.dexopt.boot-after-ota=speed
+pm.dexopt.bg-dexopt=speed

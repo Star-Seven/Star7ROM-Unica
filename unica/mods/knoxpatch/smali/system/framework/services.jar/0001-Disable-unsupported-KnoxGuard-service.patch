@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Star-Seven <72426083+Star-Seven@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Disable unsupported KnoxGuard service (9.0/A16 copy)
+
+The Android 16 framework expects the modern vendor.samsung.hardware.tlc.kg
+AIDL provider. Exynos9825 firmware does not ship that provider, so KnoxGuard
+interprets the unavailable TA as Error and sets a remote lock even though the
+kernel reports device_locked=0.
+
+Keep the port from starting this unsupported framework consumer. This does
+not alter EFS, persistent KnoxGuard data, or any hardware lock state.
+
+Base copy for the 9.0/A16 (essi85) SystemServer pile, which numbers the
+resume label :cond_3b. The S948B/API 37 pile uses :cond_3e and is covered by
+the oneui95/ copy; both are applied from unica/mods/knoxpatch now that the
+per-target android16_compat copies are removed.
+---
+ smali/com/android/server/SystemServer.smali | 5 +----
+ 1 file changed, 1 insertion(+), 4 deletion(-)
+
+diff --git a/smali/com/android/server/SystemServer.smali b/smali/com/android/server/SystemServer.smali
+--- a/smali/com/android/server/SystemServer.smali
++++ b/smali/com/android/server/SystemServer.smali
+@@ -10354,11 +10354,7 @@
+ 
+     invoke-virtual {v2}, Landroid/util/TimingsTraceLog;->traceEnd()V
+ 
+-    invoke-static {}, Landroid/os/FactoryTest;->isFactoryBinary()Z
+-
+-    move-result v0
+-
+-    if-nez v0, :cond_3b
++    goto :cond_3b
+ 
+     const-string/jumbo v0, "StartKnoxGuard"

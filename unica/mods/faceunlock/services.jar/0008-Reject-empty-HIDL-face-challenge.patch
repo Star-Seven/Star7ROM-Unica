@@ -1,0 +1,36 @@
+--- a/smali/com/android/server/biometrics/sensors/face/hidl/HidlToAidlSessionAdapter.smali
++++ b/smali/com/android/server/biometrics/sensors/face/hidl/HidlToAidlSessionAdapter.smali
+@@ -339,0 +340,4 @@
++    iget v2, v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;->status:I
++
++    if-nez v2, :challenge_failed
++
+@@ -340,0 +345,28 @@
++
++    const-wide/16 v2, 0x0
++
++    cmp-long v2, v0, v2
++
++    if-nez v2, :challenge_valid
++
++    :challenge_failed
++    const-wide/16 v2, -0x1
++
++    iput-wide v2, p0, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlSessionAdapter;->mGenerateChallengeCreatedAt:J
++
++    iput-wide v2, p0, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlSessionAdapter;->mGenerateChallengeResult:J
++
++    iget-object v0, p0, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlSessionAdapter;->mHidlToAidlCallbackConverter:Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;
++
++    iget-object v0, v0, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;->mAidlResponseHandler:Lcom/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler;
++
++    const/4 v1, 0x1
++
++    const/4 v2, 0x0
++
++    invoke-virtual {v0, v1, v2}, Lcom/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler;->onError(II)V
++
++    return-void
++
++    :challenge_valid
++

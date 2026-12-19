@@ -1,0 +1,19 @@
+diff --git a/smali_classes2/com/android/server/wm/ActivityTaskManagerService.smali b/smali_classes2/com/android/server/wm/ActivityTaskManagerService.smali
+index 6c42d66..7b0e395 100644
+--- a/smali_classes2/com/android/server/wm/ActivityTaskManagerService.smali
++++ b/smali_classes2/com/android/server/wm/ActivityTaskManagerService.smali
+@@ -8377,9 +8377,13 @@
+ .method public final getFocusedRootTaskInfo()Landroid/app/ActivityTaskManager$RootTaskInfo;
+     .locals 5
+ 
++    iget-object v0, p0, Lcom/android/server/wm/ActivityTaskManagerService;->mContext:Landroid/content/Context;
++    invoke-static {v0}, Lio/mesalabs/unica/PlayIntegrityHooks;->shouldBypassTaskPermission(Landroid/content/Context;)Z
++    move-result v0
++    if-nez v0, :cond_pif0
+     const-string/jumbo v0, "getFocusedRootTaskInfo()"
+-
+     invoke-static {v0}, Lcom/android/server/wm/ActivityTaskManagerService;->enforceTaskPermission(Ljava/lang/String;)V
++    :cond_pif0
+ 
+     invoke-static {}, Landroid/os/Binder;->clearCallingIdentity()J
+ 

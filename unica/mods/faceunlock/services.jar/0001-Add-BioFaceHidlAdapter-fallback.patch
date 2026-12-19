@@ -1,0 +1,2019 @@
+diff --git a/smali/com/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$FaceServiceConnection.smali b/smali/com/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$FaceServiceConnection.smali
+new file mode 100644
+index 0000000..a9c726c
+--- /dev/null
++++ b/smali/com/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$FaceServiceConnection.smali
+@@ -0,0 +1,47 @@
++.class public final Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$FaceServiceConnection;
++.super Ljava/lang/Object;
++
++# interfaces
++.implements Landroid/content/ServiceConnection;
++
++
++# direct methods
++.method public constructor <init>()V
++    .locals 0
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public onServiceConnected(Landroid/content/ComponentName;Landroid/os/IBinder;)V
++    .locals 3
++
++    sput-object p2, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->sFaceServiceBinder:Landroid/os/IBinder;
++
++    const-string v0, "BioFaceHidlAdapter"
++
++    const-string v1, "Connected to samsung.face via bind"
++
++    invoke-static {v0, v1}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    return-void
++.end method
++
++.method public onServiceDisconnected(Landroid/content/ComponentName;)V
++    .locals 2
++
++    const/4 v0, 0x0
++
++    sput-object v0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->sFaceServiceBinder:Landroid/os/IBinder;
++
++    const-string v0, "BioFaceHidlAdapter"
++
++    const-string/jumbo v1, "samsung.face disconnected"
++
++    invoke-static {v0, v1}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;)I
++
++    return-void
++.end method
+diff --git a/smali/com/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver.smali b/smali/com/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver.smali
+new file mode 100644
+index 0000000..dc927c0
+--- /dev/null
++++ b/smali/com/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver.smali
+@@ -0,0 +1,416 @@
++.class final Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver;
++.super Lcom/samsung/android/bio/face/IFaceServiceReceiver$Stub;
++
++
++# annotations
++.annotation system Ldalvik/annotation/EnclosingClass;
++    value = Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;
++.end annotation
++
++.annotation system Ldalvik/annotation/InnerClass;
++    accessFlags = 0x1a
++    name = "Receiver"
++.end annotation
++
++
++# instance fields
++.field private final mAdapter:Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;
++
++
++# direct methods
++.method constructor <init>(Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;)V
++    .locals 0
++
++    invoke-direct {p0}, Lcom/samsung/android/bio/face/IFaceServiceReceiver$Stub;-><init>()V
++
++    iput-object p1, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver;->mAdapter:Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public onAcquired(JILjava/lang/String;)V
++    .locals 2
++
++    iget-object p1, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver;->mAdapter:Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;
++
++    invoke-static {p1}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->access$000(Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;)Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback;
++
++    move-result-object p1
++
++    instance-of p2, p1, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;
++
++    if-nez p2, :cond_0
++
++    return-void
++
++    :cond_0
++    check-cast p1, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;
++
++    iget-object p1, p1, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;->mAidlResponseHandler:Lcom/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler;
++
++    if-nez p1, :cond_1
++
++    return-void
++
++    :cond_1
++    new-instance p2, Landroid/hardware/biometrics/face/BaseFrame;
++
++    invoke-direct {p2}, Landroid/hardware/biometrics/face/BaseFrame;-><init>()V
++
++    const/4 p4, 0x0
++
++    iput p4, p2, Landroid/hardware/biometrics/face/BaseFrame;->vendorCode:I
++
++    if-nez p3, :cond_2
++
++    const/4 p4, 0x1
++
++    iput-byte p4, p2, Landroid/hardware/biometrics/face/BaseFrame;->acquiredInfo:B
++
++    goto :goto_0
++
++    :cond_2
++    const/4 p4, 0x2
++
++    if-eq p3, p4, :cond_3
++
++    const/4 p4, 0x7
++
++    if-ne p3, p4, :cond_4
++
++    :cond_3
++    const/16 p4, 0xc
++
++    iput-byte p4, p2, Landroid/hardware/biometrics/face/BaseFrame;->acquiredInfo:B
++
++    goto :goto_0
++
++    :cond_4
++    const/4 p4, 0x5
++
++    if-eq p3, p4, :cond_5
++
++    const/4 p4, 0x6
++
++    if-ne p3, p4, :cond_6
++
++    :cond_5
++    int-to-byte p4, p3
++
++    iput-byte p4, p2, Landroid/hardware/biometrics/face/BaseFrame;->acquiredInfo:B
++
++    goto :goto_0
++
++    :cond_6
++    const/16 p4, 0x3f7
++
++    if-ne p3, p4, :cond_7
++
++    const/4 p4, 0x4
++
++    iput-byte p4, p2, Landroid/hardware/biometrics/face/BaseFrame;->acquiredInfo:B
++
++    goto :goto_0
++
++    :cond_7
++    const/16 p4, 0x3e8
++
++    if-lt p3, p4, :cond_8
++
++    const/16 p4, 0x17
++
++    iput-byte p4, p2, Landroid/hardware/biometrics/face/BaseFrame;->acquiredInfo:B
++
++    iput p3, p2, Landroid/hardware/biometrics/face/BaseFrame;->vendorCode:I
++
++    goto :goto_0
++
++    :cond_8
++    const/4 p4, 0x2
++
++    iput-byte p4, p2, Landroid/hardware/biometrics/face/BaseFrame;->acquiredInfo:B
++
++    :goto_0
++    iget-object p4, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver;->mAdapter:Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;
++
++    invoke-static {p4}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->access$100(Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;)Z
++
++    move-result p4
++
++    if-eqz p4, :cond_9
++
++    new-instance p4, Landroid/hardware/biometrics/face/EnrollmentFrame;
++
++    invoke-direct {p4}, Landroid/hardware/biometrics/face/EnrollmentFrame;-><init>()V
++
++    iput-object p2, p4, Landroid/hardware/biometrics/face/EnrollmentFrame;->data:Landroid/hardware/biometrics/face/BaseFrame;
++
++    invoke-virtual {p1, p4}, Lcom/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler;->onEnrollmentFrame(Landroid/hardware/biometrics/face/EnrollmentFrame;)V
++
++    goto :goto_1
++
++    :cond_9
++    new-instance p4, Landroid/hardware/biometrics/face/AuthenticationFrame;
++
++    invoke-direct {p4}, Landroid/hardware/biometrics/face/AuthenticationFrame;-><init>()V
++
++    iput-object p2, p4, Landroid/hardware/biometrics/face/AuthenticationFrame;->data:Landroid/hardware/biometrics/face/BaseFrame;
++
++    invoke-virtual {p1, p4}, Lcom/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler;->onAuthenticationFrame(Landroid/hardware/biometrics/face/AuthenticationFrame;)V
++
++    :goto_1
++    return-void
++.end method
++
++.method public onAuthenticationFailed(J)V
++    .locals 6
++
++    iget-object v0, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver;->mAdapter:Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;
++
++    invoke-static {v0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->access$000(Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;)Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback;
++
++    move-result-object v0
++
++    instance-of v1, v0, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;
++
++    if-nez v1, :cond_0
++
++    return-void
++
++    :cond_0
++    check-cast v0, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;
++
++    iget-object p0, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver;->mAdapter:Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;
++
++    invoke-static {p0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->access$200(Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;)I
++
++    move-result v4
++
++    new-instance v5, Ljava/util/ArrayList;
++
++    invoke-direct {v5}, Ljava/util/ArrayList;-><init>()V
++
++    move-wide v1, p1
++
++    const/4 v3, 0x0
++
++    invoke-virtual/range {v0 .. v5}, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;->onAuthenticated(JIILjava/util/ArrayList;)V
++
++    return-void
++.end method
++
++.method public onAuthenticationSucceeded(JIZLcom/samsung/android/bio/face/SemBioFace;[B)V
++    .locals 6
++
++    iget-object p4, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver;->mAdapter:Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;
++
++    invoke-static {p4}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->access$000(Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;)Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback;
++
++    move-result-object v0
++
++    instance-of p4, v0, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;
++
++    if-nez p4, :cond_0
++
++    return-void
++
++    :cond_0
++    check-cast v0, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;
++
++    if-eqz p5, :cond_1
++
++    invoke-virtual {p5}, Lcom/samsung/android/bio/face/SemBioFace;->getFaceId()I
++
++    move-result p4
++
++    goto :goto_0
++
++    :cond_1
++    const/4 p4, 0x1
++
++    :goto_0
++    move v3, p4
++
++    new-instance v5, Ljava/util/ArrayList;
++
++    invoke-direct {v5}, Ljava/util/ArrayList;-><init>()V
++
++    if-eqz p6, :cond_2
++
++    array-length p4, p6
++
++    const/16 p5, 0x45
++
++    if-ne p4, p5, :cond_2
++
++    const/4 p5, 0x0
++
++    :goto_1
++    if-ge p5, p4, :cond_2
++
++    aget-byte v1, p6, p5
++
++    invoke-static {v1}, Ljava/lang/Byte;->valueOf(B)Ljava/lang/Byte;
++
++    move-result-object v1
++
++    invoke-virtual {v5, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
++
++    add-int/lit8 p5, p5, 0x1
++
++    goto :goto_1
++
++    :cond_2
++    move-wide v1, p1
++
++    move v4, p3
++
++    invoke-virtual/range {v0 .. v5}, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;->onAuthenticated(JIILjava/util/ArrayList;)V
++
++    return-void
++.end method
++
++.method public onEnrollResult(JIII)V
++    .locals 1
++
++    iget-object p1, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver;->mAdapter:Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;
++
++    invoke-static {p1}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->access$000(Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;)Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback;
++
++    move-result-object p1
++
++    instance-of p2, p1, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;
++
++    if-nez p2, :cond_0
++
++    return-void
++
++    :cond_0
++    check-cast p1, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;
++
++    iget-object p1, p1, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;->mAidlResponseHandler:Lcom/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler;
++
++    if-eqz p1, :cond_3
++
++    rsub-int/lit8 v0, p5, 0x64
++
++    if-gez v0, :cond_1
++
++    const/4 v0, 0x0
++
++    :cond_1
++    const/16 p2, 0x64
++
++    if-le v0, p2, :cond_2
++
++    move v0, p2
++
++    :cond_2
++    invoke-virtual {p1, p3, v0}, Lcom/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler;->onEnrollmentProgress(II)V
++
++    :cond_3
++    return-void
++.end method
++
++.method public onError(JILjava/lang/String;)V
++    .locals 2
++
++    iget-object p1, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver;->mAdapter:Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;
++
++    invoke-static {p1}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->access$000(Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;)Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback;
++
++    move-result-object p1
++
++    instance-of p2, p1, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;
++
++    if-nez p2, :cond_0
++
++    return-void
++
++    :cond_0
++    check-cast p1, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;
++
++    iget-object p2, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver;->mAdapter:Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;
++
++    iget v0, p2, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mRemovingFaceId:I
++
++    const/4 v1, -0x1
++
++    if-eq v0, v1, :cond_1
++
++    iput v1, p2, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mRemovingFaceId:I
++
++    invoke-static {p2}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->access$200(Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;)I
++
++    move-result p2
++
++    new-instance p4, Ljava/util/ArrayList;
++
++    invoke-direct {p4}, Ljava/util/ArrayList;-><init>()V
++
++    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v0
++
++    invoke-virtual {p4, v0}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
++
++    invoke-virtual {p1, p2, p4}, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;->onRemoved(ILjava/util/ArrayList;)V
++
++    return-void
++
++    :cond_1
++    invoke-static {p2}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->access$200(Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;)I
++
++    move-result p2
++
++    const/4 p4, 0x0
++
++    invoke-virtual {p1, p2, p3, p4}, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;->onError(III)V
++
++    return-void
++.end method
++
++.method public onRemoved(JII)V
++    .locals 1
++
++    iget-object p1, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver;->mAdapter:Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;
++
++    const/4 v0, -0x1
++
++    iput v0, p1, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mRemovingFaceId:I
++
++    invoke-static {p1}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->access$000(Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;)Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback;
++
++    move-result-object p1
++
++    instance-of p2, p1, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;
++
++    if-nez p2, :cond_0
++
++    return-void
++
++    :cond_0
++    check-cast p1, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;
++
++    new-instance p2, Ljava/util/ArrayList;
++
++    invoke-direct {p2}, Ljava/util/ArrayList;-><init>()V
++
++    invoke-static {p3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object p3
++
++    invoke-virtual {p2, p3}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
++
++    invoke-virtual {p1, p4, p2}, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;->onRemoved(ILjava/util/ArrayList;)V
++
++    return-void
++.end method
++
++.method public onStatusUpdate(ILjava/lang/String;)V
++    .locals 0
++
++    return-void
++.end method
+diff --git a/smali/com/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter.smali b/smali/com/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter.smali
+new file mode 100644
+index 0000000..7d192f3
+--- /dev/null
++++ b/smali/com/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter.smali
+@@ -0,0 +1,1511 @@
++.class public final Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;
++.super Landroid/os/HwBinder;
++
++# interfaces
++.implements Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFace;
++
++
++# annotations
++.annotation system Ldalvik/annotation/MemberClasses;
++    value = {
++        Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver;,
++        Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$FaceServiceConnection;
++    }
++.end annotation
++
++
++# static fields
++.field private static final TAG:Ljava/lang/String; = "BioFaceHidlAdapter"
++
++.field public static sEnrollPreviewSurface:Landroid/view/Surface;
++
++.field public static sFaceServiceBinder:Landroid/os/IBinder;
++
++.field private static sFaceServiceConnection:Landroid/content/ServiceConnection;
++
++.field public static sFaceUtils:Lcom/android/server/biometrics/sensors/face/FaceUtils;
++
++.field private static sInstance:Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;
++
++
++# instance fields
++.field private mCallback:Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback;
++
++.field private final mContext:Landroid/content/Context;
++
++.field private mEnrolling:Z
++
++.field private final mReceiver:Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver;
++
++.field mRemovingFaceId:I
++
++.field private mService:Lcom/samsung/android/bio/face/IFaceService;
++
++.field private final mToken:Landroid/os/IBinder;
++
++.field private mUserId:I
++
++
++# direct methods
++.method private constructor <init>(Landroid/content/Context;)V
++    .locals 1
++
++    invoke-direct {p0}, Landroid/os/HwBinder;-><init>()V
++
++    new-instance v0, Landroid/os/Binder;
++
++    invoke-direct {v0}, Landroid/os/Binder;-><init>()V
++
++    iput-object v0, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mToken:Landroid/os/IBinder;
++
++    const/4 v0, 0x0
++
++    iput v0, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mUserId:I
++
++    iput-boolean v0, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mEnrolling:Z
++
++    const/4 v0, -0x1
++
++    iput v0, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mRemovingFaceId:I
++
++    iput-object p1, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mContext:Landroid/content/Context;
++
++    new-instance p1, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver;
++
++    invoke-direct {p1, p0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver;-><init>(Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;)V
++
++    iput-object p1, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mReceiver:Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver;
++
++    return-void
++.end method
++
++.method static synthetic access$000(Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;)Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback;
++    .locals 0
++
++    iget-object p0, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mCallback:Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback;
++
++    return-object p0
++.end method
++
++.method static synthetic access$100(Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;)Z
++    .locals 0
++
++    iget-boolean p0, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mEnrolling:Z
++
++    return p0
++.end method
++
++.method static synthetic access$200(Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;)I
++    .locals 0
++
++    iget p0, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mUserId:I
++
++    return p0
++.end method
++
++.method private declared-synchronized ensureService()Lcom/samsung/android/bio/face/IFaceService;
++    .locals 6
++
++    monitor-enter p0
++
++    :try_start_0
++    iget-object v0, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mService:Lcom/samsung/android/bio/face/IFaceService;
++
++    if-eqz v0, :cond_0
++
++    invoke-interface {v0}, Lcom/samsung/android/bio/face/IFaceService;->asBinder()Landroid/os/IBinder;
++
++    move-result-object v0
++
++    invoke-interface {v0}, Landroid/os/IBinder;->isBinderAlive()Z
++
++    move-result v0
++
++    if-eqz v0, :cond_0
++
++    iget-object v0, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mService:Lcom/samsung/android/bio/face/IFaceService;
++    :try_end_0
++    .catchall {:try_start_0 .. :try_end_0} :catchall_0
++
++    monitor-exit p0
++
++    return-object v0
++
++    :cond_0
++    :try_start_1
++    sget-object v0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->sFaceServiceBinder:Landroid/os/IBinder;
++
++    if-nez v0, :cond_2
++
++    iget-object v1, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mContext:Landroid/content/Context;
++
++    if-eqz v1, :cond_2
++
++    const-string v1, "BioFaceHidlAdapter"
++
++    const-string v2, "Starting BioFaceService..."
++
++    invoke-static {v1, v2}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    new-instance v1, Landroid/content/Intent;
++
++    invoke-direct {v1}, Landroid/content/Intent;-><init>()V
++
++    new-instance v2, Landroid/content/ComponentName;
++
++    const-string/jumbo v3, "com.samsung.android.bio.face.service"
++
++    const-string/jumbo v4, "com.samsung.android.bio.face.service.FaceService"
++
++    invoke-direct {v2, v3, v4}, Landroid/content/ComponentName;-><init>(Ljava/lang/String;Ljava/lang/String;)V
++
++    invoke-virtual {v1, v2}, Landroid/content/Intent;->setComponent(Landroid/content/ComponentName;)Landroid/content/Intent;
++    :try_end_1
++    .catchall {:try_start_1 .. :try_end_1} :catchall_0
++
++    :try_start_2
++    iget-object v2, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mContext:Landroid/content/Context;
++
++    new-instance v3, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$FaceServiceConnection;
++
++    invoke-direct {v3}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$FaceServiceConnection;-><init>()V
++
++    sput-object v3, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->sFaceServiceConnection:Landroid/content/ServiceConnection;
++
++    const/4 v4, 0x1
++
++    sget-object v5, Landroid/os/UserHandle;->SYSTEM:Landroid/os/UserHandle;
++
++    invoke-virtual {v2, v1, v3, v4, v5}, Landroid/content/Context;->bindServiceAsUser(Landroid/content/Intent;Landroid/content/ServiceConnection;ILandroid/os/UserHandle;)Z
++    :try_end_2
++    .catch Ljava/lang/Exception; {:try_start_2 .. :try_end_2} :catch_0
++    .catchall {:try_start_2 .. :try_end_2} :catchall_0
++
++    goto :goto_0
++
++    :catch_0
++    move-exception v1
++
++    :try_start_3
++    const-string v2, "BioFaceHidlAdapter"
++
++    const-string/jumbo v3, "bindServiceAsUser failed"
++
++    invoke-static {v2, v3, v1}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    :goto_0
++    const/4 v1, 0x0
++
++    :goto_1
++    const/16 v2, 0x28
++
++    if-ge v1, v2, :cond_2
++
++    sget-object v0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->sFaceServiceBinder:Landroid/os/IBinder;
++    :try_end_3
++    .catchall {:try_start_3 .. :try_end_3} :catchall_0
++
++    if-eqz v0, :cond_1
++
++    goto :goto_2
++
++    :cond_1
++    const-wide/16 v2, 0x32
++
++    :try_start_4
++    invoke-static {v2, v3}, Ljava/lang/Thread;->sleep(J)V
++    :try_end_4
++    .catch Ljava/lang/InterruptedException; {:try_start_4 .. :try_end_4} :catch_1
++    .catchall {:try_start_4 .. :try_end_4} :catchall_0
++
++    :catch_1
++    add-int/lit8 v1, v1, 0x1
++
++    goto :goto_1
++
++    :cond_2
++    :goto_2
++    if-eqz v0, :cond_3
++
++    :try_start_5
++    invoke-static {v0}, Lcom/samsung/android/bio/face/IFaceService$Stub;->asInterface(Landroid/os/IBinder;)Lcom/samsung/android/bio/face/IFaceService;
++
++    move-result-object v0
++
++    iput-object v0, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mService:Lcom/samsung/android/bio/face/IFaceService;
++
++    const-string v0, "BioFaceHidlAdapter"
++
++    const-string v1, "Connected to samsung.face"
++
++    invoke-static {v0, v1}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    goto :goto_3
++
++    :cond_3
++    const-string v0, "BioFaceHidlAdapter"
++
++    const-string/jumbo v1, "samsung.face service not available"
++
++    invoke-static {v0, v1}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;)I
++
++    :goto_3
++    iget-object v0, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mService:Lcom/samsung/android/bio/face/IFaceService;
++    :try_end_5
++    .catchall {:try_start_5 .. :try_end_5} :catchall_0
++
++    monitor-exit p0
++
++    return-object v0
++
++    :catchall_0
++    move-exception v0
++
++    monitor-exit p0
++
++    throw v0
++.end method
++
++.method public static declared-synchronized getInstance(Landroid/content/Context;)Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFace;
++    .locals 2
++
++    const-class v0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;
++
++    monitor-enter v0
++
++    :try_start_0
++    sget-object v1, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->sInstance:Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;
++
++    if-nez v1, :cond_0
++
++    new-instance v1, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;
++
++    invoke-direct {v1, p0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;-><init>(Landroid/content/Context;)V
++
++    sput-object v1, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->sInstance:Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;
++
++    :cond_0
++    sget-object p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->sInstance:Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;
++    :try_end_0
++    .catchall {:try_start_0 .. :try_end_0} :catchall_0
++
++    monitor-exit v0
++
++    return-object p0
++
++    :catchall_0
++    move-exception p0
++
++    monitor-exit v0
++
++    throw p0
++.end method
++
++.method private static toByteArray(Ljava/util/ArrayList;)[B
++    .locals 4
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "(",
++            "Ljava/util/ArrayList<",
++            "Ljava/lang/Byte;",
++            ">;)[B"
++        }
++    .end annotation
++
++    if-nez p0, :cond_0
++
++    const/4 p0, 0x0
++
++    return-object p0
++
++    :cond_0
++    invoke-virtual {p0}, Ljava/util/ArrayList;->size()I
++
++    move-result v0
++
++    new-array v1, v0, [B
++
++    const/4 v2, 0x0
++
++    :goto_0
++    if-ge v2, v0, :cond_1
++
++    invoke-virtual {p0, v2}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
++
++    move-result-object v3
++
++    check-cast v3, Ljava/lang/Byte;
++
++    invoke-virtual {v3}, Ljava/lang/Byte;->byteValue()B
++
++    move-result v3
++
++    aput-byte v3, v1, v2
++
++    add-int/lit8 v2, v2, 0x1
++
++    goto :goto_0
++
++    :cond_1
++    return-object v1
++.end method
++
++
++# virtual methods
++.method public asBinder()Landroid/os/IHwBinder;
++    .locals 0
++
++    return-object p0
++.end method
++
++.method public authenticate(J)I
++    .locals 17
++
++    move-object/from16 v1, p0
++
++    invoke-direct/range {p0 .. p0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->ensureService()Lcom/samsung/android/bio/face/IFaceService;
++
++    move-result-object v2
++
++    const/4 v0, -0x1
++
++    if-nez v2, :cond_0
++
++    return v0
++
++    :cond_0
++    const/4 v0, 0x0
++
++    iput-boolean v0, v1, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mEnrolling:Z
++
++    :try_start_0
++    iget-object v3, v1, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mToken:Landroid/os/IBinder;
++
++    const/4 v4, 0x0
++
++    const/4 v5, 0x0
++
++    const/4 v6, 0x0
++
++    const/4 v7, 0x0
++
++    const/4 v8, 0x0
++
++    iget v11, v1, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mUserId:I
++
++    iget-object v12, v1, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mReceiver:Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver;
++
++    const/4 v13, 0x0
++
++    const-string/jumbo v14, "com.android.systemui"
++
++    const/4 v15, 0x0
++
++    const/16 v16, 0x0
++
++    move-wide/from16 v9, p1
++
++    invoke-interface/range {v2 .. v16}, Lcom/samsung/android/bio/face/IFaceService;->authenticate(Landroid/os/IBinder;Landroid/os/IBinder;IIIIJILcom/samsung/android/bio/face/IFaceServiceReceiver;ILjava/lang/String;Landroid/os/Bundle;[B)V
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    return v0
++
++    :catch_0
++    move-exception v0
++
++    const-string v1, "BioFaceHidlAdapter"
++
++    const-string/jumbo v2, "authenticate failed"
++
++    invoke-static {v1, v2, v0}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    const/4 v0, -0x1
++
++    return v0
++.end method
++
++.method public cancel()I
++    .locals 3
++
++    invoke-direct {p0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->ensureService()Lcom/samsung/android/bio/face/IFaceService;
++
++    move-result-object v0
++
++    if-nez v0, :cond_0
++
++    const/4 p0, -0x1
++
++    return p0
++
++    :cond_0
++    :try_start_0
++    iget-boolean v1, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mEnrolling:Z
++
++    if-eqz v1, :cond_1
++
++    iget-object v1, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mToken:Landroid/os/IBinder;
++
++    invoke-interface {v0, v1}, Lcom/samsung/android/bio/face/IFaceService;->cancelEnrollment(Landroid/os/IBinder;)V
++
++    goto :goto_0
++
++    :cond_1
++    iget-object v1, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mToken:Landroid/os/IBinder;
++
++    const-string/jumbo v2, "com.android.systemui"
++
++    invoke-interface {v0, v1, v2}, Lcom/samsung/android/bio/face/IFaceService;->cancelAuthentication(Landroid/os/IBinder;Ljava/lang/String;)V
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    goto :goto_0
++
++    :catch_0
++    move-exception v0
++
++    const-string v1, "BioFaceHidlAdapter"
++
++    const-string/jumbo v2, "cancel failed"
++
++    invoke-static {v1, v2, v0}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    :goto_0
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++.method public debug(Landroid/os/NativeHandle;Ljava/util/ArrayList;)V
++    .locals 0
++
++    return-void
++.end method
++
++.method public enroll(Ljava/util/ArrayList;Ljava/util/ArrayList;)I
++    .locals 14
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "(",
++            "Ljava/util/ArrayList<",
++            "Ljava/lang/Byte;",
++            ">;",
++            "Ljava/util/ArrayList<",
++            "Ljava/lang/Integer;",
++            ">;)I"
++        }
++    .end annotation
++
++    invoke-direct {p0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->ensureService()Lcom/samsung/android/bio/face/IFaceService;
++
++    move-result-object v1
++
++    const/4 v0, -0x1
++
++    if-nez v1, :cond_0
++
++    return v0
++
++    :cond_0
++    const/4 v0, 0x1
++
++    iput-boolean v0, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mEnrolling:Z
++
++    :try_start_0
++    invoke-static {p1}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->toByteArray(Ljava/util/ArrayList;)[B
++
++    move-result-object v8
++
++    iget-object v2, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mToken:Landroid/os/IBinder;
++
++    sget-object v3, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->sEnrollPreviewSurface:Landroid/view/Surface;
++
++    const/4 v4, 0x0
++
++    sput-object v4, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->sEnrollPreviewSurface:Landroid/view/Surface;
++
++    const/4 v13, 0x0
++
++    if-eqz v3, :cond_1
++
++    new-instance v13, Landroid/os/Bundle;
++
++    invoke-direct {v13}, Landroid/os/Bundle;-><init>()V
++
++    const-string/jumbo v4, "oneui8_preview_surface"
++
++    invoke-virtual {v13, v4, v3}, Landroid/os/Bundle;->putParcelable(Ljava/lang/String;Landroid/os/Parcelable;)V
++
++    :cond_1
++    const-class v3, Lcom/android/server/wm/WindowManagerInternal;
++
++    invoke-static {v3}, Lcom/android/server/LocalServices;->getService(Ljava/lang/Class;)Ljava/lang/Object;
++
++    move-result-object v3
++
++    check-cast v3, Lcom/android/server/wm/WindowManagerInternal;
++
++    invoke-virtual {v3}, Lcom/android/server/wm/WindowManagerInternal;->getFocusedWindowToken()Landroid/os/IBinder;
++
++    move-result-object v3
++
++    const/4 v4, 0x0
++
++    const/4 v5, 0x0
++
++    invoke-static {}, Landroid/content/res/Resources;->getSystem()Landroid/content/res/Resources;
++
++    move-result-object v6
++
++    invoke-virtual {v6}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
++
++    move-result-object v6
++
++    iget v7, v6, Landroid/util/DisplayMetrics;->heightPixels:I
++
++    iget v6, v6, Landroid/util/DisplayMetrics;->widthPixels:I
++
++    new-instance v9, Ljava/lang/StringBuilder;
++
++    invoke-direct {v9}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string/jumbo v10, "enroll dims w="
++
++    invoke-virtual {v9, v10}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v9
++
++    invoke-virtual {v9, v6}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v9
++
++    const-string/jumbo v10, " h="
++
++    invoke-virtual {v9, v10}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v9
++
++    invoke-virtual {v9, v7}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object v9
++
++    invoke-virtual {v9}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v9
++
++    const-string/jumbo v0, "BioFaceHidlAdapter"
++
++    invoke-static {v0, v9}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    iget v9, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mUserId:I
++
++    iget-object v10, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mReceiver:Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver;
++
++    const/4 v11, 0x0
++
++    const-string/jumbo v12, "android"
++
++    invoke-interface/range {v1 .. v13}, Lcom/samsung/android/bio/face/IFaceService;->enroll(Landroid/os/IBinder;Landroid/os/IBinder;IIII[BILcom/samsung/android/bio/face/IFaceServiceReceiver;ILjava/lang/String;Landroid/os/Bundle;)V
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    const/4 v0, 0x0
++
++    return v0
++
++    :catch_0
++    move-exception v0
++
++    const-string v1, "BioFaceHidlAdapter"
++
++    const-string/jumbo v2, "enroll failed"
++
++    invoke-static {v1, v2, v0}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    const/4 v0, -0x1
++
++    return v0
++.end method
++
++.method public enumerate()I
++    .locals 5
++
++    invoke-direct {p0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->ensureService()Lcom/samsung/android/bio/face/IFaceService;
++
++    move-result-object v0
++
++    new-instance v1, Ljava/util/ArrayList;
++
++    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
++
++    if-nez v0, :cond_0
++
++    goto :goto_1
++
++    :cond_0
++    :try_start_0
++    iget v2, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mUserId:I
++
++    const-string/jumbo v3, "android"
++
++    invoke-interface {v0, v2, v3}, Lcom/samsung/android/bio/face/IFaceService;->getEnrolledFaces(ILjava/lang/String;)Ljava/util/List;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_1
++
++    invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
++
++    move-result-object v0
++
++    :goto_0
++    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
++
++    move-result v2
++
++    if-eqz v2, :cond_1
++
++    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
++
++    move-result-object v2
++
++    check-cast v2, Lcom/samsung/android/bio/face/SemBioFace;
++
++    invoke-virtual {v2}, Lcom/samsung/android/bio/face/SemBioFace;->getFaceId()I
++
++    move-result v2
++
++    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v2
++
++    invoke-virtual {v1, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    goto :goto_0
++
++    :catch_0
++    move-exception v0
++
++    const-string v2, "BioFaceHidlAdapter"
++
++    const-string/jumbo v3, "enumerate failed"
++
++    invoke-static {v2, v3, v0}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    :goto_1
++    :try_start_1
++    sget-object v0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->sFaceUtils:Lcom/android/server/biometrics/sensors/face/FaceUtils;
++
++    if-eqz v0, :cond_1
++
++    iget-object v2, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mContext:Landroid/content/Context;
++
++    iget v3, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mUserId:I
++
++    invoke-virtual {v0, v2, v3}, Lcom/android/server/biometrics/sensors/face/FaceUtils;->getBiometricsForUser(Landroid/content/Context;I)Ljava/util/List;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_1
++
++    invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
++
++    move-result-object v0
++
++    :goto_2
++    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
++
++    move-result v2
++
++    if-eqz v2, :cond_1
++
++    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
++
++    move-result-object v2
++
++    check-cast v2, Landroid/hardware/face/Face;
++
++    invoke-virtual {v2}, Landroid/hardware/face/Face;->getBiometricId()I
++
++    move-result v2
++
++    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v2
++
++    invoke-virtual {v1, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
++    :try_end_1
++    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_1
++
++    goto :goto_2
++
++    :catch_1
++    move-exception v0
++
++    const-string v2, "BioFaceHidlAdapter"
++
++    const-string/jumbo v3, "enumerate fallback failed"
++
++    invoke-static {v2, v3, v0}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    :cond_1
++    iget-object v0, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mCallback:Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback;
++
++    instance-of v2, v0, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;
++
++    if-eqz v2, :cond_2
++
++    check-cast v0, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;
++
++    iget v2, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mUserId:I
++
++    invoke-virtual {v0, v2, v1}, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;->onEnumerate(ILjava/util/ArrayList;)V
++
++    :cond_2
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++.method public generateChallenge()Landroid/hardware/biometrics/face/V1_0/OptionalUint64;
++    .locals 4
++
++    new-instance v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;
++
++    invoke-direct {v0}, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;-><init>()V
++
++    invoke-direct {p0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->ensureService()Lcom/samsung/android/bio/face/IFaceService;
++
++    move-result-object v1
++
++    if-nez v1, :cond_0
++
++    const/4 v1, 0x1
++
++    iput v1, v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;->status:I
++
++    return-object v0
++
++    :cond_0
++    :try_start_0
++    iget-object v2, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mToken:Landroid/os/IBinder;
++
++    invoke-interface {v1, v2}, Lcom/samsung/android/bio/face/IFaceService;->preEnroll(Landroid/os/IBinder;)J
++
++    move-result-wide v1
++
++    const/4 v3, 0x0
++
++    iput v3, v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;->status:I
++
++    iput-wide v1, v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;->value:J
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    return-object v0
++
++    :catch_0
++    move-exception v1
++
++    const-string v2, "BioFaceHidlAdapter"
++
++    const-string/jumbo v3, "generateChallenge failed"
++
++    invoke-static {v2, v3, v1}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    const/4 v1, 0x1
++
++    iput v1, v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;->status:I
++
++    return-object v0
++.end method
++
++.method public getAuthenticatorId()Landroid/hardware/biometrics/face/V1_0/OptionalUint64;
++    .locals 4
++
++    new-instance v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;
++
++    invoke-direct {v0}, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;-><init>()V
++
++    invoke-direct {p0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->ensureService()Lcom/samsung/android/bio/face/IFaceService;
++
++    move-result-object v1
++
++    if-nez v1, :cond_0
++
++    const/4 v1, 0x0
++
++    iput v1, v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;->status:I
++
++    const-wide/16 v1, 0x0
++
++    iput-wide v1, v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;->value:J
++
++    return-object v0
++
++    :cond_0
++    :try_start_0
++    const-string/jumbo v2, "android"
++
++    invoke-interface {v1, v2}, Lcom/samsung/android/bio/face/IFaceService;->getAuthenticatorId(Ljava/lang/String;)J
++
++    move-result-wide v1
++
++    const/4 v3, 0x0
++
++    iput v3, v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;->status:I
++
++    iput-wide v1, v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;->value:J
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    return-object v0
++
++    :catch_0
++    move-exception v1
++
++    const/4 v1, 0x0
++
++    iput v1, v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;->status:I
++
++    const-wide/16 v1, 0x0
++
++    iput-wide v1, v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;->value:J
++
++    return-object v0
++.end method
++
++.method public getDebugInfo()Landroid/hidl/base/V1_0/DebugInfo;
++    .locals 1
++
++    new-instance v0, Landroid/hidl/base/V1_0/DebugInfo;
++
++    invoke-direct {v0}, Landroid/hidl/base/V1_0/DebugInfo;-><init>()V
++
++    return-object v0
++.end method
++
++.method public getFeature(II)Landroid/hardware/biometrics/face/V1_0/OptionalBool;
++    .locals 0
++
++    new-instance p0, Landroid/hardware/biometrics/face/V1_0/OptionalBool;
++
++    invoke-direct {p0}, Landroid/hardware/biometrics/face/V1_0/OptionalBool;-><init>()V
++
++    const/4 p1, 0x0
++
++    iput p1, p0, Landroid/hardware/biometrics/face/V1_0/OptionalBool;->status:I
++
++    iput-boolean p1, p0, Landroid/hardware/biometrics/face/V1_0/OptionalBool;->value:Z
++
++    return-object p0
++.end method
++
++.method public getHashChain()Ljava/util/ArrayList;
++    .locals 1
++
++    new-instance v0, Ljava/util/ArrayList;
++
++    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
++
++    return-object v0
++.end method
++
++.method public interfaceChain()Ljava/util/ArrayList;
++    .locals 1
++
++    new-instance v0, Ljava/util/ArrayList;
++
++    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
++
++    return-object v0
++.end method
++
++.method public interfaceDescriptor()Ljava/lang/String;
++    .locals 1
++
++    const-string/jumbo v0, "vendor.samsung.hardware.biometrics.face@3.0::ISehBiometricsFace"
++
++    return-object v0
++.end method
++
++.method public linkToDeath(Landroid/os/IHwBinder$DeathRecipient;J)Z
++    .locals 0
++
++    const/4 p0, 0x1
++
++    return p0
++.end method
++
++.method public notifySyspropsChanged()V
++    .locals 0
++
++    return-void
++.end method
++
++.method public ping()V
++    .locals 0
++
++    return-void
++.end method
++
++.method public remove(I)I
++    .locals 9
++
++    invoke-direct {p0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->ensureService()Lcom/samsung/android/bio/face/IFaceService;
++
++    move-result-object v0
++
++    if-nez v0, :cond_0
++
++    const/4 p0, -0x1
++
++    return p0
++
++    :cond_0
++    if-nez p1, :cond_3
++
++    new-instance v6, Ljava/util/ArrayList;
++
++    invoke-direct {v6}, Ljava/util/ArrayList;-><init>()V
++
++    :try_start_0
++    iget v1, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mUserId:I
++
++    const-string/jumbo v2, "android"
++
++    invoke-interface {v0, v1, v2}, Lcom/samsung/android/bio/face/IFaceService;->getEnrolledFaces(ILjava/lang/String;)Ljava/util/List;
++
++    move-result-object v7
++
++    if-eqz v7, :cond_1
++
++    invoke-interface {v7}, Ljava/util/List;->iterator()Ljava/util/Iterator;
++
++    move-result-object v7
++
++    :goto_0
++    invoke-interface {v7}, Ljava/util/Iterator;->hasNext()Z
++
++    move-result v1
++
++    if-eqz v1, :cond_1
++
++    invoke-interface {v7}, Ljava/util/Iterator;->next()Ljava/lang/Object;
++
++    move-result-object v1
++
++    check-cast v1, Lcom/samsung/android/bio/face/SemBioFace;
++
++    invoke-virtual {v1}, Lcom/samsung/android/bio/face/SemBioFace;->getFaceId()I
++
++    move-result v2
++
++    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v1
++
++    invoke-virtual {v6, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
++
++    iget-object v1, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mToken:Landroid/os/IBinder;
++
++    iget v3, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mUserId:I
++
++    const/4 v4, 0x0
++
++    const/4 v5, 0x0
++
++    invoke-interface/range {v0 .. v5}, Lcom/samsung/android/bio/face/IFaceService;->remove(Landroid/os/IBinder;IIILcom/samsung/android/bio/face/IFaceServiceReceiver;)V
++
++    goto :goto_0
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    :catch_0
++    move-exception v1
++
++    const-string v2, "BioFaceHidlAdapter"
++
++    const-string/jumbo v3, "removeAll failed"
++
++    invoke-static {v2, v3, v1}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    :cond_1
++    const/4 v1, 0x0
++
++    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v2
++
++    invoke-virtual {v6, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
++
++    iget-object v2, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mCallback:Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback;
++
++    instance-of v3, v2, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;
++
++    if-eqz v3, :cond_2
++
++    check-cast v2, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;
++
++    iget v3, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mUserId:I
++
++    invoke-virtual {v2, v3, v6}, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;->onRemoved(ILjava/util/ArrayList;)V
++
++    :cond_2
++    return v1
++
++    :cond_3
++    iput p1, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mRemovingFaceId:I
++
++    :try_start_1
++    iget-object v1, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mToken:Landroid/os/IBinder;
++
++    iget v3, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mUserId:I
++
++    const/4 v4, 0x0
++
++    iget-object v5, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mReceiver:Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver;
++
++    move v2, p1
++
++    invoke-interface/range {v0 .. v5}, Lcom/samsung/android/bio/face/IFaceService;->remove(Landroid/os/IBinder;IIILcom/samsung/android/bio/face/IFaceServiceReceiver;)V
++    :try_end_1
++    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_1
++
++    const/4 p0, 0x0
++
++    return p0
++
++    :catch_1
++    move-exception p0
++
++    const-string p1, "BioFaceHidlAdapter"
++
++    const-string/jumbo v0, "remove failed"
++
++    invoke-static {p1, v0, p0}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    const/4 p0, -0x1
++
++    return p0
++.end method
++
++.method public resetLockout(Ljava/util/ArrayList;)I
++    .locals 2
++
++    invoke-direct {p0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->ensureService()Lcom/samsung/android/bio/face/IFaceService;
++
++    move-result-object v0
++
++    if-nez v0, :cond_0
++
++    const/4 p0, -0x1
++
++    return p0
++
++    :cond_0
++    :try_start_0
++    invoke-static {p1}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->toByteArray(Ljava/util/ArrayList;)[B
++
++    move-result-object p1
++
++    invoke-interface {v0, p1}, Lcom/samsung/android/bio/face/IFaceService;->resetTimeout([B)V
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    goto :goto_0
++
++    :catch_0
++    move-exception p1
++
++    const-string v0, "BioFaceHidlAdapter"
++
++    const-string/jumbo v1, "resetLockout failed"
++
++    invoke-static {v0, v1, p1}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    :goto_0
++    const/4 p1, 0x0
++
++    return p1
++.end method
++
++.method public revokeChallenge()I
++    .locals 2
++
++    invoke-direct {p0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->ensureService()Lcom/samsung/android/bio/face/IFaceService;
++
++    move-result-object v0
++
++    if-nez v0, :cond_0
++
++    const/4 p0, 0x0
++
++    return p0
++
++    :cond_0
++    :try_start_0
++    iget-object v1, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mToken:Landroid/os/IBinder;
++
++    invoke-interface {v0, v1}, Lcom/samsung/android/bio/face/IFaceService;->postEnroll(Landroid/os/IBinder;)I
++
++    move-result v0
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    return v0
++
++    :catch_0
++    move-exception v0
++
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++.method public sehAuthenticate(JILjava/util/ArrayList;)I
++    .locals 0
++
++    invoke-virtual {p0, p1, p2}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->authenticate(J)I
++
++    move-result p0
++
++    return p0
++.end method
++
++.method public sehAuthenticateForIssuance(JILjava/util/ArrayList;Z)I
++    .locals 0
++
++    invoke-virtual {p0, p1, p2}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->authenticate(J)I
++
++    move-result p0
++
++    return p0
++.end method
++
++.method public sehCloseTaSession()I
++    .locals 1
++
++    invoke-direct {p0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->ensureService()Lcom/samsung/android/bio/face/IFaceService;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_0
++
++    :try_start_0
++    invoke-interface {v0}, Lcom/samsung/android/bio/face/IFaceService;->requestSessionClose()V
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    :catch_0
++    :cond_0
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++.method public sehCloseTaSession()V
++    .locals 0
++
++    return-void
++.end method
++
++.method public sehGetEngineVersion()Ljava/lang/String;
++    .locals 1
++
++    const-string v0, "1.0"
++
++    return-object v0
++.end method
++
++.method public sehGetFaceTag(Lvendor/samsung/hardware/biometrics/face/V2_0/ISehBiometricsFace$sehGetFaceTagCallback;)V
++    .locals 0
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Landroid/os/RemoteException;
++        }
++    .end annotation
++
++    return-void
++.end method
++
++.method public sehGetSecurityLevel(Lvendor/samsung/hardware/biometrics/face/V2_0/ISehBiometricsFace$sehGetSecurityLevelCallback;)V
++    .locals 2
++
++    if-eqz p1, :cond_0
++
++    const/4 v0, 0x0
++
++    const/4 v1, 0x2
++
++    invoke-interface {p1, v0, v1}, Lvendor/samsung/hardware/biometrics/face/V2_0/ISehBiometricsFace$sehGetSecurityLevelCallback;->onValues(II)V
++
++    :cond_0
++    return-void
++.end method
++
++.method public sehGetTaInfo()Ljava/lang/String;
++    .locals 1
++
++    invoke-direct {p0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->ensureService()Lcom/samsung/android/bio/face/IFaceService;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_0
++
++    :try_start_0
++    invoke-interface {v0}, Lcom/samsung/android/bio/face/IFaceService;->getTrustAppVersion()Ljava/lang/String;
++
++    move-result-object v0
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    if-eqz v0, :cond_0
++
++    return-object v0
++
++    :catch_0
++    :cond_0
++    const-string v0, ""
++
++    return-object v0
++.end method
++
++.method public sehIsTaSessionClosed()Z
++    .locals 1
++
++    invoke-direct {p0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->ensureService()Lcom/samsung/android/bio/face/IFaceService;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_0
++
++    :try_start_0
++    invoke-interface {v0}, Lcom/samsung/android/bio/face/IFaceService;->isSessionClosed()Z
++
++    move-result v0
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    return v0
++
++    :catch_0
++    :cond_0
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++.method public sehOpenTaSession()I
++    .locals 1
++
++    invoke-direct {p0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->ensureService()Lcom/samsung/android/bio/face/IFaceService;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_0
++
++    :try_start_0
++    invoke-interface {v0}, Lcom/samsung/android/bio/face/IFaceService;->requestSessionOpen()V
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    :catch_0
++    :cond_0
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++.method public sehOpenTaSession()V
++    .locals 0
++
++    return-void
++.end method
++
++.method public sehPauseEnrollment()I
++    .locals 1
++
++    invoke-direct {p0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->ensureService()Lcom/samsung/android/bio/face/IFaceService;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_0
++
++    :try_start_0
++    invoke-interface {v0}, Lcom/samsung/android/bio/face/IFaceService;->requestEnrollPause()V
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    :catch_0
++    :cond_0
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++.method public sehResumeEnrollment()I
++    .locals 1
++
++    invoke-direct {p0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->ensureService()Lcom/samsung/android/bio/face/IFaceService;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_0
++
++    :try_start_0
++    nop
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    :catch_0
++    :cond_0
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++.method public sehSetCallback(Lvendor/samsung/hardware/biometrics/face/V2_0/ISehBiometricsFaceClientCallback;)Landroid/hardware/biometrics/face/V1_0/OptionalUint64;
++    .locals 3
++
++    instance-of v0, p1, Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback;
++
++    if-eqz v0, :cond_0
++
++    check-cast p1, Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback;
++
++    iput-object p1, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mCallback:Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback;
++
++    :cond_0
++    new-instance v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;
++
++    invoke-direct {v0}, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;-><init>()V
++
++    const/4 v1, 0x0
++
++    iput v1, v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;->status:I
++
++    const-wide/16 v1, 0x1
++
++    iput-wide v1, v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;->value:J
++
++    return-object v0
++.end method
++
++.method public sehSetCallbackEx(Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback;)Landroid/hardware/biometrics/face/V1_0/OptionalUint64;
++    .locals 3
++
++    iput-object p1, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mCallback:Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback;
++
++    new-instance v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;
++
++    invoke-direct {v0}, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;-><init>()V
++
++    const/4 v1, 0x0
++
++    iput v1, v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;->status:I
++
++    const-wide/16 v1, 0x1
++
++    iput-wide v1, v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;->value:J
++
++    return-object v0
++.end method
++
++.method public sehSetFaceTag(Ljava/util/ArrayList;)I
++    .locals 0
++
++    const/4 p0, 0x0
++
++    return p0
++.end method
++
++.method public sehSetRotation(I)I
++    .locals 0
++
++    const/4 p0, 0x0
++
++    return p0
++.end method
++
++.method public setActiveUser(ILjava/lang/String;)I
++    .locals 1
++
++    iput p1, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mUserId:I
++
++    invoke-direct {p0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->ensureService()Lcom/samsung/android/bio/face/IFaceService;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_0
++
++    :try_start_0
++    invoke-interface {v0, p1}, Lcom/samsung/android/bio/face/IFaceService;->setActiveUser(I)V
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    :catch_0
++    :cond_0
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++.method public setCallback(Landroid/hardware/biometrics/face/V1_0/IBiometricsFaceClientCallback;)Landroid/hardware/biometrics/face/V1_0/OptionalUint64;
++    .locals 3
++
++    instance-of v0, p1, Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback;
++
++    if-eqz v0, :cond_0
++
++    check-cast p1, Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback;
++
++    iput-object p1, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mCallback:Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFaceClientCallback;
++
++    :cond_0
++    invoke-direct {p0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->ensureService()Lcom/samsung/android/bio/face/IFaceService;
++
++    new-instance v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;
++
++    invoke-direct {v0}, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;-><init>()V
++
++    const/4 v1, 0x0
++
++    iput v1, v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;->status:I
++
++    const-wide/16 v1, 0x1
++
++    iput-wide v1, v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;->value:J
++
++    return-object v0
++.end method
++
++.method public setFeature(IZLjava/util/ArrayList;I)I
++    .locals 0
++
++    const/4 p0, 0x0
++
++    return p0
++.end method
++
++.method public setHALInstrumentation()V
++    .locals 0
++
++    return-void
++.end method
++
++.method public unlinkToDeath(Landroid/os/IHwBinder$DeathRecipient;)Z
++    .locals 0
++
++    const/4 p0, 0x1
++
++    return p0
++.end method
++
++.method public userActivity()V
++    .locals 0
++
++    return-void
++.end method
+diff --git a/smali/com/android/server/biometrics/sensors/face/hidl/HidlToAidlSensorAdapter.smali b/smali/com/android/server/biometrics/sensors/face/hidl/HidlToAidlSensorAdapter.smali
+index d5efe8f..da63be9 100644
+--- a/smali/com/android/server/biometrics/sensors/face/hidl/HidlToAidlSensorAdapter.smali
++++ b/smali/com/android/server/biometrics/sensors/face/hidl/HidlToAidlSensorAdapter.smali
+@@ -255,6 +255,22 @@
+
+     if-nez v0, :cond_2
+
++    invoke-virtual {p0}, Lcom/android/server/biometrics/sensors/face/aidl/Sensor;->getFaceUtilsInstance()Lcom/android/server/biometrics/sensors/face/FaceUtils;
++
++    move-result-object v0
++
++    sput-object v0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->sFaceUtils:Lcom/android/server/biometrics/sensors/face/FaceUtils;
++
++    iget-object v0, p0, Lcom/android/server/biometrics/sensors/face/aidl/Sensor;->mContext:Landroid/content/Context;
++
++    invoke-static {v0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->getInstance(Landroid/content/Context;)Lvendor/samsung/hardware/biometrics/face/V3_0/ISehBiometricsFace;
++
++    move-result-object v0
++
++    iput-object v0, p0, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlSensorAdapter;->mDaemon:Landroid/hardware/biometrics/face/V1_0/IBiometricsFace;
++
++    if-nez v0, :cond_2
++
+     const-string p0, "Face HAL not available"
+
+     invoke-static {v1, p0}, Landroid/util/Slog;->w(Ljava/lang/String;Ljava/lang/String;)I

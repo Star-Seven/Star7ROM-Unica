@@ -1,0 +1,201 @@
+diff --git a/smali/com/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter.smali b/smali/com/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter.smali
+index d851359..6a6de06
+--- a/smali/com/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter.smali
++++ b/smali/com/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter.smali
+@@ -739,3 +739,196 @@
+
+     return p0
+ .end method
++.method public final onAuthenticated(JIILjava/util/ArrayList;)V
++    .locals 3
++
++    const/4 p1, 0x0
++
++    const/4 p2, 0x1
++
++    if-lez p3, :cond_0
++
++    move p4, p2
++
++    goto :goto_0
++
++    :cond_0
++    move p4, p1
++
++    :goto_0
++    invoke-virtual {p5}, Ljava/util/ArrayList;->size()I
++
++    move-result v0
++
++    new-array v1, v0, [B
++
++    :goto_1
++    invoke-virtual {p5}, Ljava/util/ArrayList;->size()I
++
++    move-result v2
++
++    if-ge p1, v2, :cond_1
++
++    invoke-virtual {p5, p1}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
++
++    move-result-object v2
++
++    check-cast v2, Ljava/lang/Byte;
++
++    invoke-virtual {v2}, Ljava/lang/Byte;->byteValue()B
++
++    move-result v2
++
++    aput-byte v2, v1, p1
++
++    add-int/lit8 p1, p1, 0x1
++
++    goto :goto_1
++
++    :cond_1
++    if-eqz p4, :cond_3
++
++    iget-object p0, p0, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;->mAidlResponseHandler:Lcom/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler;
++
++    if-le v0, p2, :cond_2
++
++    invoke-static {v1}, Lcom/android/server/biometrics/HardwareAuthTokenUtils;->toHardwareAuthToken([B)Landroid/hardware/keymaster/HardwareAuthToken;
++
++    move-result-object p1
++
++    invoke-virtual {p0, p3, p1}, Lcom/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler;->onAuthenticationSucceeded(ILandroid/hardware/keymaster/HardwareAuthToken;)V
++
++    return-void
++
++    :cond_2
++    const/4 p1, 0x0
++
++    invoke-virtual {p0, p3, p1}, Lcom/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler;->onAuthenticationSucceeded(ILandroid/hardware/keymaster/HardwareAuthToken;)V
++
++    return-void
++
++    :cond_3
++    const/4 p1, -0x1
++
++    if-ne p3, p1, :cond_4
++
++    new-instance p1, Landroid/hardware/biometrics/face/AuthenticationFrame;
++
++    invoke-direct {p1}, Landroid/hardware/biometrics/face/AuthenticationFrame;-><init>()V
++
++    new-instance p2, Landroid/hardware/biometrics/face/BaseFrame;
++
++    invoke-direct {p2}, Landroid/hardware/biometrics/face/BaseFrame;-><init>()V
++
++    iput-object p2, p1, Landroid/hardware/biometrics/face/AuthenticationFrame;->data:Landroid/hardware/biometrics/face/BaseFrame;
++
++    const/16 p3, 0x17
++
++    iput-byte p3, p2, Landroid/hardware/biometrics/face/BaseFrame;->acquiredInfo:B
++
++    const/16 p3, 0x3fa
++
++    iput p3, p2, Landroid/hardware/biometrics/face/BaseFrame;->vendorCode:I
++
++    iget-object p2, p0, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;->mAidlResponseHandler:Lcom/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler;
++
++    invoke-virtual {p2, p1}, Lcom/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler;->onAuthenticationFrame(Landroid/hardware/biometrics/face/AuthenticationFrame;)V
++
++    :cond_4
++    iget-object p0, p0, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;->mAidlResponseHandler:Lcom/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler;
++
++    invoke-virtual {p0}, Lcom/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler;->onAuthenticationFailed()V
++
++    return-void
++.end method
++.method public final onEnumerate(ILjava/util/ArrayList;)V
++    .locals 2
++
++    invoke-virtual {p2}, Ljava/util/ArrayList;->size()I
++
++    move-result p1
++
++    new-array p1, p1, [I
++
++    const/4 v0, 0x0
++
++    :goto_0
++    invoke-virtual {p2}, Ljava/util/ArrayList;->size()I
++
++    move-result v1
++
++    if-ge v0, v1, :cond_0
++
++    invoke-virtual {p2, v0}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
++
++    move-result-object v1
++
++    check-cast v1, Ljava/lang/Integer;
++
++    invoke-virtual {v1}, Ljava/lang/Integer;->intValue()I
++
++    move-result v1
++
++    aput v1, p1, v0
++
++    add-int/lit8 v0, v0, 0x1
++
++    goto :goto_0
++
++    :cond_0
++    iget-object p0, p0, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;->mAidlResponseHandler:Lcom/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler;
++
++    invoke-virtual {p0, p1}, Lcom/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler;->onEnrollmentsEnumerated([I)V
++
++    return-void
++.end method
++.method public final onError(III)V
++    .locals 0
++
++    iget-object p0, p0, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;->mAidlResponseHandler:Lcom/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler;
++
++    invoke-virtual {p0, p2, p3}, Lcom/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler;->onError(II)V
++
++    return-void
++.end method
++.method public final onRemoved(ILjava/util/ArrayList;)V
++    .locals 2
++
++    invoke-virtual {p2}, Ljava/util/ArrayList;->size()I
++
++    move-result p1
++
++    new-array p1, p1, [I
++
++    const/4 v0, 0x0
++
++    :goto_0
++    invoke-virtual {p2}, Ljava/util/ArrayList;->size()I
++
++    move-result v1
++
++    if-ge v0, v1, :cond_0
++
++    invoke-virtual {p2, v0}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
++
++    move-result-object v1
++
++    check-cast v1, Ljava/lang/Integer;
++
++    invoke-virtual {v1}, Ljava/lang/Integer;->intValue()I
++
++    move-result v1
++
++    aput v1, p1, v0
++
++    add-int/lit8 v0, v0, 0x1
++
++    goto :goto_0
++
++    :cond_0
++    iget-object p0, p0, Lcom/android/server/biometrics/sensors/face/hidl/HidlToAidlCallbackConverter;->mAidlResponseHandler:Lcom/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler;
++
++    invoke-virtual {p0, p1}, Lcom/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler;->onEnrollmentsRemoved([I)V
++
++    return-void
++.end method
