@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Star7ROM <star7@local>
+Date: Wed, 19 Nov 2026 00:00:00 +0000
+Subject: [PATCH] (One UI 9.5) Disable DualAP support
+
+Rebased onto the QPR2 SecSettings.apk. One UI 9.5 moved Utils to
+smali_classes2, rewrote the Wi-Fi 6 and security dropdown controllers, and
+renumbered the wifi_ap_*_security_type_entries arrays. The edits keep the
+same intent: hide Wi-Fi 7, hide the Wi-Fi 6 hotspot option, and drop the
+Enhanced Open entries from the AP security list.
+
+---
+diff --git a/smali_classes2/com/android/settings/Utils.smali b/smali_classes2/com/android/settings/Utils.smali
+index 0c9f564c..8c9c77ed 100644
+--- a/smali_classes2/com/android/settings/Utils.smali
++++ b/smali_classes2/com/android/settings/Utils.smali
+@@ -111,7 +111,7 @@
+ 
+     sput-boolean v2, Lcom/android/settings/Utils;->SPF_SupportMobileApEnhanced:Z
+ 
+-    sput-boolean v2, Lcom/android/settings/Utils;->SPF_SupportMobileApDualAp:Z
++    sput-boolean v1, Lcom/android/settings/Utils;->SPF_SupportMobileApDualAp:Z
+ 
+     sput-boolean v2, Lcom/android/settings/Utils;->SPF_SupportInstantHotspot:Z
+ 

@@ -1,0 +1,4 @@
+id=graphics-libui-usage
+name=Legacy gralloc usage bits
+author=Star7ROM
+description=Lets the Exynos 9825 vendor gralloc accept the legacy 0x2000 EXTERNAL_DISP usage bit, fixing black live wallpaper video and legacy-bit video surfaces.

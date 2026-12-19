@@ -1,0 +1,295 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Star7ROM <star7@local>
+Date: Tue, 4 Nov 2026 00:00:00 +0000
+Subject: [PATCH] Default the SoftAP to 2.4GHz so the hotspot does not auto-close
+
+On the single-radio Exynos 9825 the hotspot comes up on 2.4GHz and works, but
+any band selection that carries 5GHz (2.4+5GHz or 5GHz) fails: the AP starts,
+the vendor hostapd rejects the config, and the hotspot auto-closes.
+
+The failure is a single band value. A multi-band request reaches the framework
+as a two-entry SparseIntArray and survives into AOSP SoftApManager:
+
+    startSoftAp: channels {3=0} -> CreateHostapdConfig: band= 3
+    -> Failed to create config params -> IHostapd.addAccessPoint failed: 2
+    -> wifiApState=14 -> stopSoftAp
+
+Band 3 is BAND_2GHZ|BAND_5GHZ. It is not a band the user picked; SoftApManager
+manufactures it when it cannot run a bridged (dual-band) AP:
+
+    "STA iface exist but device doesn't support STA + Bridged AP"
+    "Fallback to single AP mode with band 3"   // newSingleApBand = 1|2
+
+isBridgedApAvailable() is false on this port because
+ApConfigUtil.isStaWithBridgedModeSupported() is false, so SoftApManager takes
+the single-AP fallback and ORs the two configured bands into band 3. The vendor
+hostapd HIDL 1.0 then maps band 3 to hw_mode=any and bails out, and the hotspot
+closes.
+
+The source is Samsung's dual-band channel tables, each an
+mDualAp5GHzChannels = {1=0, 2=149} SparseIntArray. There are four of them, and
+every one has to collapse or a multi-band request still forms:
+
+  SemSoftApConfiguration$1
+      the table setSoftApConfiguration() hands to setChannels() when its
+      2.4GHz collapse does not run.
+  SemWifiApConfigStore$1
+      the factory default, so a fresh or reset device cannot seed dual band.
+  SemWifiApConfigStore$SemWifiApConfiguration$1
+      the one the live read path actually uses. getApConfiguration() calls
+      SemWifiApConfigStore$SemWifiApConfiguration.getWifiApConfiguration(),
+      which reads CURR_DUAL_AP and, when it is "1", sets this table's channels
+      and pushes the result to AOSP via WifiManager.setSoftApConfiguration().
+      The capture shows exactly this: "getWifiApConfiguration ssid",
+      "setConfiguredBandDB: existing_value: [1, 2]",
+      "setSoftApConfiguration() ... mChannel {1=0, 2=149}", then
+      "AOSP softap and Samsung config differ" and "setSoftApConfiguration
+      uid=1000". Missing this table alone leaves the band-3 failure in place.
+  SemWifiApSmartGattServer$1
+      the smart-tethering (BLE) path, whose handleMessage() rebuilds a
+      dual-band AP config from it.
+
+Make every table single-band 2.4GHz, {1=0}, the same shape Samsung's own 2.4GHz
+collapse uses (SemSoftApConfiguration$8 / $13). A multi-band config then can
+never form, so SoftApManager's band-3 fallback can never run and the hotspot
+cannot auto-close. 2.4GHz is also the band that is verified to work here, and
+the 2.4+5GHz selector option degrades to it (single-radio part, no STA +
+bridged-AP concurrency). The 5GHz-only option is unaffected: it already submits
+{2=149}, a single-band config that never reaches the fallback. The 2.4+6GHz
+table (SemSoftApConfiguration$2, {1=6, 4=0}) is left alone: 6GHz is off (patch
+0004) and the 6GHz selector option submits {4=0} alone.
+
+SemWifiApServiceImpl.supportWifiAp5GBasedOnCountry() stays true: the same gate
+also builds the Settings band list, and the maintainer wants all three options
+visible ("频段选择也要有5GHz，尽管他不能用"). Only the channel tables the AP
+config is built from are narrowed.
+
+Gated on the single-radio target (TARGET_SUPPORT_HOTSPOT_DUALAP false).
+---
+ 5 files changed, 3 insertions(+), 134 deletions(-)
+
+--- a/smali/com/samsung/android/server/wifi/ap/SemWifiApServiceImpl.smali
++++ b/smali/com/samsung/android/server/wifi/ap/SemWifiApServiceImpl.smali
+@@ -13841,124 +13841,17 @@
+     invoke-static {v0, p0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+ 
+     return v1
+ .end method
+ 
+ .method public supportWifiAp5GBasedOnCountry()Z
+-    .locals 8
++    .locals 1
+ 
+-    invoke-virtual {p0}, Lcom/samsung/android/server/wifi/ap/SemWifiApServiceImpl;->enforceAccessPermission()V
+-
+-    sget-boolean v0, Lcom/samsung/android/wifi/SemWifiManager;->MHSDBG:Z
+-
+-    const/4 v1, 0x1
+-
+-    const/4 v2, 0x0
+-
+-    if-eqz v0, :cond_0
+-
+-    iget-object v0, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApServiceImpl;->mFacade:Lcom/samsung/android/server/wifi/SemFrameworkFacade;
+-
+-    const-string v3, "vendor.wifiap.5gbandcountry"
+-
+-    invoke-virtual {v0, v3, v2}, Lcom/samsung/android/server/wifi/SemFrameworkFacade;->getSystemProperties(Ljava/lang/String;I)I
+-
+-    move-result v0
+-
+-    if-ne v0, v1, :cond_0
+-
+-    const-string p0, "SemWifiApServiceImpl"
+-
+-    const-string v0, "MHS vendor.wifiap.5gbandcountry is true"
+-
+-    invoke-static {p0, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+-
+-    return v1
+-
+-    :cond_0
+-    invoke-static {}, Landroid/os/Binder;->clearCallingIdentity()J
+-
+-    move-result-wide v3
+-
+-    :try_start_0
+-    iget-object v0, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApServiceImpl;->mFacade:Lcom/samsung/android/server/wifi/SemFrameworkFacade;
+-
+-    iget-object v5, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApServiceImpl;->mContext:Landroid/content/Context;
+-
+-    const-string v6, "wifi_ap_chip_support5g_baseon_country"
+-
+-    invoke-virtual {v0, v5, v6}, Lcom/samsung/android/server/wifi/SemFrameworkFacade;->getSecureStringSetting(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    iget-object v5, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApServiceImpl;->mFacade:Lcom/samsung/android/server/wifi/SemFrameworkFacade;
+-
+-    iget-object v6, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApServiceImpl;->mContext:Landroid/content/Context;
+-
+-    const-string v7, "wifi_ap_chip_support5g"
+-
+-    invoke-virtual {v5, v6, v7}, Lcom/samsung/android/server/wifi/SemFrameworkFacade;->getSecureStringSetting(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
+-
+-    move-result-object v5
+-
+-    if-eqz v0, :cond_3
+-
+-    const-string v6, "na"
+-
+-    invoke-virtual {v6, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result v6
+-
+-    if-eqz v6, :cond_1
+-
+-    goto :goto_1
+-
+-    :cond_1
+-    invoke-static {v0}, Ljava/lang/Boolean;->parseBoolean(Ljava/lang/String;)Z
+-
+-    move-result v0
+-
+-    invoke-static {v5}, Ljava/lang/Boolean;->parseBoolean(Ljava/lang/String;)Z
+-
+-    move-result v5
+-
+-    if-eqz v5, :cond_2
+-
+-    if-eqz v0, :cond_2
+-
+-    invoke-virtual {p0}, Lcom/samsung/android/server/wifi/ap/SemWifiApServiceImpl;->isRegionFor5GCountry()Z
+-
+-    move-result p0
+-    :try_end_0
+-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+-
+-    if-eqz p0, :cond_2
+-
+-    goto :goto_0
+-
+-    :catchall_0
+-    move-exception p0
+-
+-    goto :goto_2
+-
+-    :cond_2
+-    move v1, v2
+-
+-    :goto_0
+-    move v2, v1
+-
+-    :cond_3
+-    :goto_1
+-    invoke-static {v3, v4}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+-
+-    return v2
+-
+-    :goto_2
+-    invoke-static {v3, v4}, Landroid/os/Binder;->restoreCallingIdentity(J)V
++    const/4 p0, 0x1
+ 
+-    throw p0
++    return p0
+ .end method
+ 
+ .method public supportWifiAp6GBasedOnCountry()Z
+     .locals 4
+ 
+     invoke-virtual {p0}, Lcom/samsung/android/server/wifi/ap/SemWifiApServiceImpl;->enforceAccessPermission()V
+
+
+--- a/smali/com/samsung/android/server/wifi/ap/SemWifiApConfigStore$1.smali
++++ b/smali/com/samsung/android/server/wifi/ap/SemWifiApConfigStore$1.smali
+@@ -6,20 +6,14 @@
+ # direct methods
+ .method public constructor <init>()V
+     .locals 2
+ 
+     invoke-direct {p0}, Landroid/util/SparseIntArray;-><init>()V
+ 
+     const/4 v0, 0x1
+ 
+     const/4 v1, 0x0
+ 
+     invoke-virtual {p0, v0, v1}, Landroid/util/SparseIntArray;->put(II)V
+ 
+-    const/4 v0, 0x2
+-
+-    const/16 v1, 0x95
+-
+-    invoke-virtual {p0, v0, v1}, Landroid/util/SparseIntArray;->put(II)V
+-
+     return-void
+ .end method
+
+--- a/smali/com/samsung/android/server/wifi/ap/SemSoftApConfiguration$1.smali
++++ b/smali/com/samsung/android/server/wifi/ap/SemSoftApConfiguration$1.smali
+@@ -6,20 +6,14 @@
+ # direct methods
+ .method public constructor <init>()V
+     .locals 2
+ 
+     invoke-direct {p0}, Landroid/util/SparseIntArray;-><init>()V
+ 
+     const/4 v0, 0x1
+ 
+     const/4 v1, 0x0
+ 
+     invoke-virtual {p0, v0, v1}, Landroid/util/SparseIntArray;->put(II)V
+ 
+-    const/4 v0, 0x2
+-
+-    const/16 v1, 0x95
+-
+-    invoke-virtual {p0, v0, v1}, Landroid/util/SparseIntArray;->put(II)V
+-
+     return-void
+ .end method
+--- a/smali/com/samsung/android/server/wifi/ap/SemWifiApConfigStore$SemWifiApConfiguration$1.smali
++++ b/smali/com/samsung/android/server/wifi/ap/SemWifiApConfigStore$SemWifiApConfiguration$1.smali
+@@ -6,20 +6,14 @@
+ # direct methods
+ .method public constructor <init>()V
+     .locals 2
+ 
+     invoke-direct {p0}, Landroid/util/SparseIntArray;-><init>()V
+ 
+     const/4 v0, 0x1
+ 
+     const/4 v1, 0x0
+ 
+     invoke-virtual {p0, v0, v1}, Landroid/util/SparseIntArray;->put(II)V
+ 
+-    const/4 v0, 0x2
+-
+-    const/16 v1, 0x95
+-
+-    invoke-virtual {p0, v0, v1}, Landroid/util/SparseIntArray;->put(II)V
+-
+     return-void
+ .end method
+--- a/smali/com/samsung/android/server/wifi/ap/smarttethering/SemWifiApSmartGattServer$1.smali
++++ b/smali/com/samsung/android/server/wifi/ap/smarttethering/SemWifiApSmartGattServer$1.smali
+@@ -6,20 +6,14 @@
+ # direct methods
+ .method public constructor <init>()V
+     .locals 2
+ 
+     invoke-direct {p0}, Landroid/util/SparseIntArray;-><init>()V
+ 
+     const/4 v0, 0x1
+ 
+     const/4 v1, 0x6
+ 
+     invoke-virtual {p0, v0, v1}, Landroid/util/SparseIntArray;->put(II)V
+ 
+-    const/4 v0, 0x2
+-
+-    const/16 v1, 0x95
+-
+-    invoke-virtual {p0, v0, v1}, Landroid/util/SparseIntArray;->put(II)V
+-
+     return-void
+ .end method

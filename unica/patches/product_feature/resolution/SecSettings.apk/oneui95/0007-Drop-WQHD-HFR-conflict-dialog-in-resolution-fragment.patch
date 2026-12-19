@@ -1,0 +1,127 @@
+Subject: [PATCH] Never show the WQHD/HFR conflict dialog in the resolution fragment
+
+ScreenResolutionFragment$2.onClick pops an AlertDialog ("Not supported in QHD+
+resolution or while Power saving is on") whenever the selected resolution is
+WQHD+ while the high-refresh-rate state looks conflicting. The Note10+ panel is
+60Hz-only, so there is no HFR to conflict with; apply the selected resolution
+directly and drop the dialog.
+---
+--- a/smali_classes3/com/samsung/android/settings/display/ScreenResolutionFragment$2.smali
++++ b/smali_classes3/com/samsung/android/settings/display/ScreenResolutionFragment$2.smali
+@@ -124,115 +124,8 @@
+ 
+     const/4 v3, 0x2
+ 
+-    if-ne p1, v3, :cond_4
++    goto :cond_4
+ 
+-    iget-object v4, p0, Lcom/samsung/android/settings/display/ScreenResolutionFragment$2;->this$0:Lcom/samsung/android/settings/display/ScreenResolutionFragment;
+-
+-    iget-object v4, v4, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->mContext:Landroid/content/Context;
+-
+-    invoke-static {v4}, Lcom/samsung/android/settings/display/SecDisplayUtils;->canSetHighRefreshRateAboveWQHD(Landroid/content/Context;)Z
+-
+-    move-result v4
+-
+-    if-nez v4, :cond_4
+-
+-    if-eq v0, v3, :cond_1
+-
+-    if-ne v0, v2, :cond_4
+-
+-    :cond_1
+-    new-instance v0, Landroid/app/AlertDialog$Builder;
+-
+-    iget-object v4, p0, Lcom/samsung/android/settings/display/ScreenResolutionFragment$2;->this$0:Lcom/samsung/android/settings/display/ScreenResolutionFragment;
+-
+-    iget-object v4, v4, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->mContext:Landroid/content/Context;
+-
+-    invoke-direct {v0, v4}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
+-
+-    const-string v4, ""
+-
+-    invoke-virtual {v0, v4}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+-
+-    move-result-object v5
+-
+-    iget-object v6, p0, Lcom/samsung/android/settings/display/ScreenResolutionFragment$2;->this$0:Lcom/samsung/android/settings/display/ScreenResolutionFragment;
+-
+-    invoke-static {v1}, Lcom/samsung/android/settings/display/SecDisplayUtils;->getHighRefreshRateSeamlessType(I)I
+-
+-    move-result v1
+-
+-    if-eq v1, v2, :cond_3
+-
+-    if-eq v1, v3, :cond_2
+-
+-    const/4 v2, 0x3
+-
+-    if-eq v1, v2, :cond_2
+-
+-    const/4 v2, 0x4
+-
+-    if-eq v1, v2, :cond_2
+-
+-    const/16 v2, 0x14
+-
+-    if-eq v1, v2, :cond_2
+-
+-    goto :goto_1
+-
+-    :cond_2
+-    iget-object v1, v6, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->mContext:Landroid/content/Context;
+-
+-    const v2, 0x7f15313c
+-
+-    invoke-virtual {v1, v2}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+-
+-    move-result-object v4
+-
+-    goto :goto_1
+-
+-    :cond_3
+-    iget-object v1, v6, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->mContext:Landroid/content/Context;
+-
+-    const v2, 0x7f153141
+-
+-    invoke-virtual {v1, v2}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+-
+-    move-result-object v4
+-
+-    :goto_1
+-    invoke-virtual {v5, v4}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+-
+-    move-result-object v1
+-
+-    new-instance v2, Lcom/samsung/android/settings/display/ScreenResolutionFragment$2$2;
+-
+-    invoke-direct {v2}, Ljava/lang/Object;-><init>()V
+-
+-    iput p1, v2, Lcom/samsung/android/settings/display/ScreenResolutionFragment$2$2;->val$selected:I
+-
+-    iput-object p0, v2, Lcom/samsung/android/settings/display/ScreenResolutionFragment$2$2;->this$1:Lcom/samsung/android/settings/display/ScreenResolutionFragment$2;
+-
+-    invoke-static {}, Ljava/lang/invoke/VarHandle;->storeStoreFence()V
+-
+-    const p0, 0x104000a
+-
+-    invoke-virtual {v1, p0, v2}, Landroid/app/AlertDialog$Builder;->setPositiveButton(ILandroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+-
+-    move-result-object p0
+-
+-    new-instance p1, Lcom/samsung/android/settings/display/ScreenResolutionFragment$2$1;
+-
+-    invoke-direct {p1}, Ljava/lang/Object;-><init>()V
+-
+-    const/high16 v1, 0x1040000
+-
+-    invoke-virtual {p0, v1, p1}, Landroid/app/AlertDialog$Builder;->setNegativeButton(ILandroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+-
+-    invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->create()Landroid/app/AlertDialog;
+-
+-    invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+-
+-    return-void
+ 
+     :cond_4
+     iget-object v0, p0, Lcom/samsung/android/settings/display/ScreenResolutionFragment$2;->this$0:Lcom/samsung/android/settings/display/ScreenResolutionFragment;

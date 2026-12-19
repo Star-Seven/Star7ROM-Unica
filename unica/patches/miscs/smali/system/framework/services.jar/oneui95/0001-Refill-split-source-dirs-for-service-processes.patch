@@ -1,0 +1,78 @@
+Subject: [PATCH] Refill splitSourceDirs on ServiceRecord appInfo
+
+Chrome's renderer services are isolated and useAppZygote. On this port the
+appInfo they are started with carries splitNames (chrome, config.zh,
+on_demand) but an EMPTY splitSourceDirs -- device evidence: in the same
+100518 capture the browser logged cr_SplitCompatApp version=159.0.8154.58
+while each :sandboxed_process0 renderer logged version= (empty), and its
+DexPathList contained only base.apk, so the renderer dies with
+ClassNotFoundException on NativeOnlySandboxedProcessService0 (it lives in a
+split). The main process gets the same package's applicationInfo WITH the
+splits, so the divergence appears only on the service/resolution path.
+
+Because LoadedApk.getClassLoader() rebuilds the app classloader purely from
+data.appInfo.splitSourceDirs, neither the app-zygote preload nor any zygote
+routing can repair this; the only fix is to carry the split paths into the
+renderer's ApplicationInfo. ServiceRecord is the single choke point that
+feeds ProcessRecord.info -> data.appInfo -> AppZygote.mAppInfo, so patch its
+constructor: when splitNames is present but splitSourceDirs is null, re-query
+the fully-qualified applicationInfo from PackageManager and copy the split
+fields. This only makes one binder call for apps with that exact divergence
+(in practice Chrome's renderer services), so it has no system-wide cost.
+
+--- a/smali/com/android/server/am/ServiceRecord.smali
++++ b/smali/com/android/server/am/ServiceRecord.smali
+@@ -442,6 +442,52 @@
+ 
+     iput-object p2, p0, Lcom/android/server/am/ServiceRecord;->appInfo:Landroid/content/pm/ApplicationInfo;
+ 
++    iget-object v8, p2, Landroid/content/pm/ApplicationInfo;->splitNames:[Ljava/lang/String;
++
++    if-eqz v8, :cond_star7_nosplit
++
++    iget-object v8, p2, Landroid/content/pm/ApplicationInfo;->splitSourceDirs:[Ljava/lang/String;
++
++    if-nez v8, :cond_star7_nosplit
++
++    iget-object v8, p1, Lcom/android/server/am/ActivityManagerService;->mContext:Landroid/content/Context;
++
++    if-eqz v8, :cond_star7_nosplit
++
++    invoke-virtual {v8}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
++
++    move-result-object v8
++
++    iget-object v10, p2, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    const/4 v9, 0x0
++
++    :try_start_star7
++    invoke-virtual {v8, v10, v9}, Landroid/content/pm/PackageManager;->getApplicationInfo(Ljava/lang/String;I)Landroid/content/pm/ApplicationInfo;
++
++    move-result-object v8
++    :try_end_star7
++
++    .catch Landroid/content/pm/NameNotFoundException; {:try_start_star7 .. :try_end_star7} :cond_star7_nosplit
++
++    if-eqz v8, :cond_star7_nosplit
++
++    iget-object v9, v8, Landroid/content/pm/ApplicationInfo;->splitNames:[Ljava/lang/String;
++
++    if-eqz v9, :cond_star7_nosplit
++
++    iput-object v9, p2, Landroid/content/pm/ApplicationInfo;->splitNames:[Ljava/lang/String;
++
++    iget-object v9, v8, Landroid/content/pm/ApplicationInfo;->splitSourceDirs:[Ljava/lang/String;
++
++    iput-object v9, p2, Landroid/content/pm/ApplicationInfo;->splitSourceDirs:[Ljava/lang/String;
++
++    iget-object v9, v8, Landroid/content/pm/ApplicationInfo;->splitPublicSourceDirs:[Ljava/lang/String;
++
++    iput-object v9, p2, Landroid/content/pm/ApplicationInfo;->splitPublicSourceDirs:[Ljava/lang/String;
++
++    :cond_star7_nosplit
++
+     iget-object p2, p2, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
+ 
+     iput-object p2, p0, Lcom/android/server/am/ServiceRecord;->packageName:Ljava/lang/String;
+

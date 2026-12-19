@@ -1,0 +1,93 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Star7ROM <star7@local>
+Date: Tue, 4 Nov 2026 00:00:00 +0000
+Subject: [PATCH] Keep Wi-Fi sharing ON so the hotspot can share Wi-Fi
+
+The user's requirement is to run the hotspot while Wi-Fi stays connected and
+is shared ("正常也是可以在使用WiFi的情况下进行热点分享的"). On this port
+that never happens: enabling the hotspot turns Wi-Fi off.
+
+The cause is the wifi_ap_wifi_sharing Secure setting, which is 0 here and
+cannot be set to 1. SemWifiApChipInfo.supportWifiSharing() is false on this
+chip (SoftAp_SupportWifiSharing is not "true"), so SemWifiApServiceImpl.
+isWifiSharingSupported() is false and the Settings "Wi-Fi sharing" toggle
+refuses to write the setting (setWifiSharingEnabled logs "Failed: Does not
+support Wi-Fi Sharing."). readWifiSharingMode() therefore reads 0 and returns
+false, and handleWifiSharingSoftap(true) runs its "WiFi sharing is OFF,
+disabling wifi" branch and calls setWifiEnabled(false) ~65 ms after the AP
+comes up -- Wi-Fi drops, the tethering session is cancelled and the AP is
+removed.
+
+Force readWifiSharingMode() to report sharing enabled. With
+mIsWifiSharingModeEnabled true the disable branch is skipped entirely, so the
+STA (wlan0) stays up next to the SoftAP (swlan0) and the hotspot shares Wi-Fi.
+This is the inverse of the earlier, reverted 0006 (which forced it false and
+caused the Wi-Fi-off symptom); the radio does support STA + SAP concurrency
+(the Wi-Fi HAL reports SecIsDualInterfaceSupported rValue :1 and
+vendor.wifi.dualconcurrent.interface is swlan0).
+
+Gated on the single-radio target (TARGET_SUPPORT_HOTSPOT_DUALAP false), the
+same condition as 0005.
+---
+ smali/com/samsung/android/server/wifi/ap/SemSoftApManager.smali | 48 ++----------------
+ 1 file changed, 1 insertion(+), 47 deletions(-)
+
+diff --git a/smali/com/samsung/android/server/wifi/ap/SemSoftApManager.smali b/smali/com/samsung/android/server/wifi/ap/SemSoftApManager.smali
+--- a/smali/com/samsung/android/server/wifi/ap/SemSoftApManager.smali
++++ b/smali/com/samsung/android/server/wifi/ap/SemSoftApManager.smali
+@@ -4973,48 +4973,15 @@
+     throw p1
+ .end method
+ 
+ .method public readWifiSharingMode()Z
+-    .locals 3
++    .locals 1
+ 
+-    iget-object v0, p0, Lcom/samsung/android/server/wifi/ap/SemSoftApManager;->mContext:Landroid/content/Context;
++    const/4 v0, 0x1
+ 
+-    invoke-virtual {v0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++    iput-boolean v0, p0, Lcom/samsung/android/server/wifi/ap/SemSoftApManager;->mIsWifiSharingModeEnabled:Z
+ 
+-    move-result-object v0
+-
+-    const-string v1, "wifi_ap_wifi_sharing"
+-
+-    const/4 v2, 0x0
+-
+-    invoke-static {v0, v1, v2}, Landroid/provider/Settings$Secure;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+-
+-    move-result v0
+-
+-    const/4 v1, 0x1
+-
+-    if-ne v0, v1, :cond_0
+-
+-    move v2, v1
+-
+-    :cond_0
+-    iput-boolean v2, p0, Lcom/samsung/android/server/wifi/ap/SemSoftApManager;->mIsWifiSharingModeEnabled:Z
+-
+-    new-instance v0, Ljava/lang/StringBuilder;
+-
+-    const-string v1, "readWifiSharingMode-> "
+-
+-    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    iget-boolean v1, p0, Lcom/samsung/android/server/wifi/ap/SemSoftApManager;->mIsWifiSharingModeEnabled:Z
+-
+-    const-string v2, "SemSoftApManager"
+-
+-    invoke-static {v0, v1, v2}, Lcom/samsung/android/server/wifi/ByteUtil$$ExternalSyntheticOutline0;->m(Ljava/lang/StringBuilder;ZLjava/lang/String;)V
+-
+-    iget-boolean p0, p0, Lcom/samsung/android/server/wifi/ap/SemSoftApManager;->mIsWifiSharingModeEnabled:Z
+-
+-    return p0
++    return v0
+ .end method
+ 
+ .method public final registerCallback()V
+     .locals 2
+
+-- 
+2.45.2

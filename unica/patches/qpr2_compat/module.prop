@@ -1,0 +1,4 @@
+id=qpr2_compat
+name=One UI 9.5 compatibility
+author=Star7ROM contributors
+description=Kernel and framework compatibility edits an Android 17 donor needs on Exynos9825. Disabled for the 9.0 build; only the s26u95 variant applies.

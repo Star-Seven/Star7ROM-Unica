@@ -1,0 +1,4 @@
+id=graphics-libgui
+name=BufferQueue compatibility fixes
+author=Star7ROM
+description=NOPs the BufferQueueProducer::attachBuffer generation check so a codec can re-attach its output buffers after a surface switch (MT管理器 video playback), and makes the H2B HIDL adapter skip QueueBufferInput::isDroppable before the fence so screen recording can queue frames into a HIDL codec input surface.

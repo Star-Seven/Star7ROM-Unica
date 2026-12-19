@@ -1,0 +1,20 @@
+From 565e9729d0323f4964ac61f37aab75489af9b685 Mon Sep 17 00:00:00 2001
+From: ExtremeXT <75576145+ExtremeXT@users.noreply.github.com>
+Date: Wed, 18 Jun 2025 12:41:03 +0300
+Subject: [PATCH] Set FP_FEATURE_SENSOR_IS_OPTICAL to false
+
+---
+ smali/com/samsung/android/biometrics/app/setting/Utils$Config.smali | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/smali/com/samsung/android/biometrics/app/setting/Utils$Config.smali b/smali/com/samsung/android/biometrics/app/setting/Utils$Config.smali
+--- a/smali/com/samsung/android/biometrics/app/setting/Utils$Config.smali
++++ b/smali/com/samsung/android/biometrics/app/setting/Utils$Config.smali
+@@ -147,7 +147,7 @@
+ 
+     move-result v6
+ 
+-    sput-boolean v6, Lcom/samsung/android/biometrics/app/setting/Utils$Config;->FP_FEATURE_SENSOR_IS_OPTICAL:Z
++    sput-boolean v2, Lcom/samsung/android/biometrics/app/setting/Utils$Config;->FP_FEATURE_SENSOR_IS_OPTICAL:Z
+ 
+     const-string v6, "powerkey"

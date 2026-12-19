@@ -1,0 +1,70 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Star7ROM <star7@local>
+Date: Wed, 19 Nov 2026 00:00:00 +0000
+Subject: [PATCH] (One UI 9.5) Disable Hotspot Enhanced Open
+
+Rebased onto the QPR2 SecSettings.apk. One UI 9.5 moved Utils to
+smali_classes2, rewrote the Wi-Fi 6 and security dropdown controllers, and
+renumbered the wifi_ap_*_security_type_entries arrays. The edits keep the
+same intent: hide Wi-Fi 7, hide the Wi-Fi 6 hotspot option, and drop the
+Enhanced Open entries from the AP security list.
+
+---
+diff --git a/smali_classes4/com/samsung/android/settings/wifi/mobileap/configure/WifiApConfigureSecurityDropDownController.smali b/smali_classes4/com/samsung/android/settings/wifi/mobileap/configure/WifiApConfigureSecurityDropDownController.smali
+index 511f4abe..dc04768c 100644
+--- a/smali_classes4/com/samsung/android/settings/wifi/mobileap/configure/WifiApConfigureSecurityDropDownController.smali
++++ b/smali_classes4/com/samsung/android/settings/wifi/mobileap/configure/WifiApConfigureSecurityDropDownController.smali
+@@ -261,7 +261,7 @@
+ 
+     if-eqz p1, :cond_38
+ 
+-    const-string/jumbo p1, "setSecurityEntryArray() : EnhancedOpen/wpa3"
++    const-string/jumbo p1, "setSecurityEntryArray() : wpa3"
+ 
+     invoke-static {v0, p1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+ 
+@@ -271,7 +271,7 @@
+ 
+     move-result-object p1
+ 
+-    const v0, 0x7f030219
++    const v0, 0x7f03021a
+ 
+     invoke-virtual {p1, v0}, Landroid/content/res/Resources;->getStringArray(I)[Ljava/lang/String;
+ 
+@@ -282,7 +282,7 @@
+     goto :goto_63
+ 
+     :cond_38
+-    const-string/jumbo p1, "setSecurityEntryArray() : open/EnhancedOpen/wpa2/wpa2_wpa3/wpa3"
++    const-string/jumbo p1, "setSecurityEntryArray() : open/wpa2/wpa2_wpa3/wpa3"
+ 
+     invoke-static {v0, p1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+ 
+@@ -292,7 +292,7 @@
+ 
+     move-result-object p1
+ 
+-    const v0, 0x7f030225
++    const v0, 0x7f03022d
+ 
+     invoke-virtual {p1, v0}, Landroid/content/res/Resources;->getStringArray(I)[Ljava/lang/String;
+ 
+@@ -303,7 +303,7 @@
+     goto :goto_63
+ 
+     :cond_4e
+-    const-string/jumbo p1, "setSecurityEntryArray() : open/EnhancedOpen/wpa2"
++    const-string/jumbo p1, "setSecurityEntryArray() : open/wpa2"
+ 
+     invoke-static {v0, p1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+ 
+@@ -313,7 +313,7 @@
+ 
+     move-result-object p1
+ 
+-    const v0, 0x7f030224
++    const v0, 0x7f030227
+ 
+     invoke-virtual {p1, v0}, Landroid/content/res/Resources;->getStringArray(I)[Ljava/lang/String;
+ 

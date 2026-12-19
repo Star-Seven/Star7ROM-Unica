@@ -1,0 +1,134 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Star7-ROM <star7@rom.local>
+Date: Wed, 16 Sep 2026 08:26:45 +0000
+Subject: [PATCH] Enable EAD
+
+---
+ smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService$SettingsObserver.smali | 114 ++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 114 insertions(+), 0 deletions(-)
+
+diff --git a/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService$SettingsObserver.smali b/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService$SettingsObserver.smali
+index c9c0b340..471d2fb2 100644
+--- a/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService$SettingsObserver.smali
++++ b/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService$SettingsObserver.smali
+@@ -280,6 +280,120 @@
+ 
+     if-eqz p1, :cond_6
+ 
++    iget-object p0, p0, Lcom/samsung/android/hardware/display/SemMdnieManagerService$SettingsObserver;->this$0:Lcom/samsung/android/hardware/display/SemMdnieManagerService;
++
++    iget-boolean p1, p0, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->mEnvironmentAdaptiveDisplaySupported:Z
++
++    if-eqz p1, :cond_ead_end
++
++    iget-boolean p1, p0, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->mSupportAPmDNIe:Z
++
++    const-string/jumbo v0, "ead_enabled"
++
++    const/4 v1, -0x2
++
++    if-eqz p1, :cond_ead_sysfs
++
++    new-instance p1, Ljava/lang/StringBuilder;
++
++    const-string v2, "AP setEnvironmentAdaptiveDisplayMode : "
++
++    invoke-direct {p1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
++
++    iget-object v2, p0, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->mDisplayAiqeManager:Lcom/samsung/android/displayaiqe/DisplayAiqeManager;
++
++    iget-object v3, p0, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->mContext:Landroid/content/Context;
++
++    invoke-virtual {v3}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v3
++
++    invoke-static {v3, v0, v9, v1}, Landroid/provider/Settings$System;->getIntForUser(Landroid/content/ContentResolver;Ljava/lang/String;II)I
++
++    move-result v3
++
++    invoke-virtual {p1, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p1
++
++    invoke-static {v9, p1}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    invoke-virtual {v2, v3}, Lcom/samsung/android/displayaiqe/DisplayAiqeManager;->setEnvironmentAdaptiveDisplayMode(I)Z
++
++    goto :cond_ead_end
++
++    :cond_ead_sysfs
++    const-string p1, "/sys/class/mdnie/mdnie/adaptive_mode"
++
++    invoke-static {p1}, Lcom/android/server/BatteryService$$ExternalSyntheticOutline0;->m(Ljava/lang/String;)Z
++
++    move-result v2
++
++    if-eqz v2, :cond_ead_sysfs1
++
++    iget-object v2, p0, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->mContext:Landroid/content/Context;
++
++    invoke-virtual {v2}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v2
++
++    invoke-static {v2, v0, v9, v1}, Landroid/provider/Settings$System;->getIntForUser(Landroid/content/ContentResolver;Ljava/lang/String;II)I
++
++    move-result v2
++
++    invoke-static {v2, p1}, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->sysfsWrite(ILjava/lang/String;)Z
++
++    :cond_ead_sysfs1
++    const-string p1, "/sys/class/mdnie/mdnie1/adaptive_mode"
++
++    invoke-static {p1}, Lcom/android/server/BatteryService$$ExternalSyntheticOutline0;->m(Ljava/lang/String;)Z
++
++    move-result v2
++
++    if-eqz v2, :cond_ead_sysfs2
++
++    iget-object v2, p0, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->mContext:Landroid/content/Context;
++
++    invoke-virtual {v2}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v2
++
++    invoke-static {v2, v0, v9, v1}, Landroid/provider/Settings$System;->getIntForUser(Landroid/content/ContentResolver;Ljava/lang/String;II)I
++
++    move-result v2
++
++    invoke-static {v2, p1}, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->sysfsWrite(ILjava/lang/String;)Z
++
++    :cond_ead_sysfs2
++    new-instance p1, Ljava/lang/StringBuilder;
++
++    const-string v2, "DDI setEnvironmentAdaptiveDisplayMode : "
++
++    invoke-direct {p1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
++
++    iget-object v2, p0, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->mContext:Landroid/content/Context;
++
++    invoke-virtual {v2}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v2
++
++    invoke-static {v2, v0, v9, v1}, Landroid/provider/Settings$System;->getIntForUser(Landroid/content/ContentResolver;Ljava/lang/String;II)I
++
++    move-result p2
++
++    invoke-virtual {p1, p2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p1
++
++    invoke-static {v9, p1}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    :cond_ead_end
++
++
+     const-string p0, "EAD_ENABLED_URI onChange"
+ 
+     invoke-static {v8, p0}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I

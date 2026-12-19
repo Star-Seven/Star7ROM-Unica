@@ -1,0 +1,4 @@
+id=saiv
+name=On-device AI models (SAIV / PetDetector)
+author=Star7ROM
+description=Ports the donor's on-device AI model trees (/vendor/etc/petdetector and /vendor/{etc/,}saiv) that the exynos9825 target vendor lacks, so Gallery / Photo Editor AI features stop aborting on a missing model path.

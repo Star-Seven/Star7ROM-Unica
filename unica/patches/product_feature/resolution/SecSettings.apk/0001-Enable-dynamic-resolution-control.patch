@@ -1,0 +1,345 @@
+Subject: [PATCH] Enable dynamic resolution control
+# A17 donor only - NOT applied on oneUI9.5 (gated by BUILD_ONEUI_95 in
+# product_feature/customize.sh). The 9.5 stock already covers both hunks:
+# ScreenResolutionPreferenceController returns 0 (SHOW) outside desktop
+# windowing and SecDisplayUtils.setDisplayMode is rewritten by
+# resolution/SecSettings.apk/oneui95/0005. Do not rebase this onto oneUI9.5.
+
+diff --git a/smali_classes3/com/samsung/android/settings/display/controller/ScreenResolutionPreferenceController.smali b/smali_classes3/com/samsung/android/settings/display/controller/ScreenResolutionPreferenceController.smali
+--- a/smali_classes3/com/samsung/android/settings/display/controller/ScreenResolutionPreferenceController.smali
++++ b/smali_classes3/com/samsung/android/settings/display/controller/ScreenResolutionPreferenceController.smali
+@@ -159,7 +159,7 @@
+ 
+     sget-object p0, Lcom/samsung/android/settings/Rune;->COMMON_CONFIG_PACKAGE_NAME_SMART_MANAGER:Ljava/lang/String;
+ 
+-    const/4 p0, 0x3
++    const/4 p0, 0x0
+ 
+     return p0
+ .end method
+diff --git a/smali_classes3/com/samsung/android/settings/display/SecDisplayUtils.smali b/smali_classes3/com/samsung/android/settings/display/SecDisplayUtils.smali
+--- a/smali_classes3/com/samsung/android/settings/display/SecDisplayUtils.smali
++++ b/smali_classes3/com/samsung/android/settings/display/SecDisplayUtils.smali
+@@ -6320,258 +6320,132 @@
+ .end method
+ 
+ .method public static setDisplayMode(Ljava/lang/String;Landroid/view/Display;)V
+-    .locals 7
++    .locals 13
+ 
+     invoke-static {p0}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
+ 
+     move-result v0
+ 
+-    if-eqz v0, :cond_2
+-
+-    const/4 v1, 0x1
+-
+-    if-eq v0, v1, :cond_1
+-
+-    const/4 v1, 0x2
+-
+-    if-eq v0, v1, :cond_0
+-
+-    const/4 v0, -0x1
+-
+-    goto :goto_0
+-
+-    :cond_0
+-    sget v0, Lcom/samsung/android/settings/display/SecDisplayUtils;->mWQHDWidth:I
+-
+-    goto :goto_0
+-
+-    :cond_1
+-    sget v0, Lcom/samsung/android/settings/display/SecDisplayUtils;->mFHDWidth:I
+-
+-    goto :goto_0
+-
+-    :cond_2
+-    sget v0, Lcom/samsung/android/settings/display/SecDisplayUtils;->mHDWidth:I
+-
+-    :goto_0
+-    sget-object v1, Lcom/samsung/android/settings/display/SecDisplayUtils;->mSupportedResolutions:Ljava/util/Set;
+-
+-    const-string v2, "SecDisplayUtils"
+-
+-    if-nez v1, :cond_3
+-
+-    const-string v1, "mSupportedResolutions is null"
+-
+-    invoke-static {v2, v1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+-
+     invoke-virtual {p1}, Landroid/view/Display;->getMode()Landroid/view/Display$Mode;
+ 
+     move-result-object v1
+ 
+-    goto :goto_1
+-
+-    :cond_3
+-    check-cast v1, Ljava/util/HashSet;
++    invoke-virtual {v1}, Landroid/view/Display$Mode;->getPhysicalWidth()I
+ 
+-    invoke-virtual {v1}, Ljava/util/HashSet;->iterator()Ljava/util/Iterator;
++    move-result v2
+ 
+-    move-result-object v1
+-
+-    :cond_4
+-    invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
++    invoke-virtual {v1}, Landroid/view/Display$Mode;->getPhysicalHeight()I
+ 
+     move-result v3
+ 
+-    if-eqz v3, :cond_5
++    # normalize orientation: v2 = long side, v3 = short side
++    if-ge v2, v3, :cond_norm
+ 
+-    invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
++    move v4, v2
+ 
+-    move-result-object v3
++    move v2, v3
+ 
+-    check-cast v3, Landroid/graphics/Point;
++    move v3, v4
+ 
+-    iget v4, v3, Landroid/graphics/Point;->x:I
++    :cond_norm
++    const/4 v9, 0x2
+ 
+-    if-ne v4, v0, :cond_4
++    if-eq v0, v9, :cond_wqhd
+ 
+-    new-instance v1, Landroid/view/Display$Mode;
++    const/4 v9, 0x1
+ 
+-    iget v4, v3, Landroid/graphics/Point;->x:I
++    if-eq v0, v9, :cond_fhd
+ 
+-    iget v3, v3, Landroid/graphics/Point;->y:I
++    const/16 v9, 0x2d0
+ 
+-    const/4 v5, 0x0
++    goto :cond_calc
+ 
+-    invoke-direct {v1, v4, v3, v5}, Landroid/view/Display$Mode;-><init>(IIF)V
++    :cond_fhd
++    const/16 v9, 0x438
+ 
+-    goto :goto_1
++    goto :cond_calc
+ 
+-    :cond_5
+-    invoke-virtual {p1}, Landroid/view/Display;->getMode()Landroid/view/Display$Mode;
++    :cond_wqhd
++    const/16 v9, 0x5a0
+ 
+-    move-result-object v1
++    :cond_calc
++    # v8 = forced long side = v2 * v9 / v3  (portrait: height)
++    mul-int v8, v2, v9
+ 
+-    :goto_1
+-    if-gez v0, :cond_6
++    div-int/2addr v8, v3
+ 
+-    return-void
++    const-string v0, "SecDisplayUtils"
+ 
+-    :cond_6
+-    new-instance v0, Landroid/graphics/Point;
++    new-instance v4, Ljava/lang/StringBuilder;
+ 
+-    invoke-direct {v0}, Landroid/graphics/Point;-><init>()V
++    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
+ 
+-    const/4 v3, 0x0
++    const-string v5, "setDisplayMode: forced size="
+ 
+-    :try_start_0
+-    invoke-static {}, Landroid/view/WindowManagerGlobal;->getWindowManagerService()Landroid/view/IWindowManager;
++    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+ 
+-    move-result-object v4
++    invoke-virtual {v4, v9}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+ 
+-    invoke-interface {v4, v3, v0}, Landroid/view/IWindowManager;->getInitialDisplaySize(ILandroid/graphics/Point;)V
+-    :try_end_0
+-    .catch Landroid/os/RemoteException; {:try_start_0 .. :try_end_0} :catch_0
++    const-string v5, "x"
+ 
+-    goto :goto_2
++    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+ 
+-    :catch_0
+-    const-string v0, "getInitialDisplaySize() before mode change exception!!!"
++    invoke-virtual {v4, v8}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+ 
+-    invoke-static {v2, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
++    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+ 
+-    :goto_2
+-    const-string v0, "clearForcedDisplaySize  callers="
++    move-result-object v4
+ 
+-    const/4 v4, 0x5
++    invoke-static {v0, v4}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+ 
+-    :try_start_1
++    :try_start_0
+     invoke-static {}, Landroid/view/WindowManagerGlobal;->getWindowManagerService()Landroid/view/IWindowManager;
+ 
+-    move-result-object v5
+-
+-    invoke-interface {v5, v3}, Landroid/view/IWindowManager;->clearForcedDisplaySize(I)V
+-    :try_end_1
+-    .catch Landroid/os/RemoteException; {:try_start_1 .. :try_end_1} :catch_1
+-    .catchall {:try_start_1 .. :try_end_1} :catchall_0
+-
+-    new-instance v3, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v3, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    :goto_3
+-    invoke-static {v4}, Landroid/os/Debug;->getCallers(I)Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    invoke-static {v2, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+-
+-    goto :goto_4
+-
+-    :catchall_0
+-    move-exception p0
+-
+-    goto :goto_6
+-
+-    :catch_1
+-    move-exception v3
+-
+-    :try_start_2
+-    new-instance v5, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v5, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-static {v4}, Landroid/os/Debug;->getCallers(I)Ljava/lang/String;
+-
+     move-result-object v6
+ 
+-    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    const-string v6, " ex="
+-
+-    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v5, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v3
+-
+-    invoke-static {v2, v3}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+-    :try_end_2
+-    .catchall {:try_start_2 .. :try_end_2} :catchall_0
+-
+-    new-instance v3, Ljava/lang/StringBuilder;
++    const/4 v7, 0x0
+ 
+-    invoke-direct {v3, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
++    invoke-interface {v6, v7}, Landroid/view/IWindowManager;->getInitialDisplayDensity(I)I
+ 
+-    goto :goto_3
++    move-result v5
+ 
+-    :goto_4
+-    :try_start_3
+-    new-instance v0, Ljava/lang/StringBuilder;
++    # v10 = new density = nativeDensity * v9 / v3  (proportional, keeps physical DPI)
++    mul-int v10, v5, v9
+ 
+-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++    div-int/2addr v10, v3
+ 
+-    const-string v3, "setUserPreferredDisplayMode: "
++    # v3.4 CRITICAL FIX: the WMS param order is (displayId, width, height, density, Z, densityForApp),
++    # so width = v8, height = v9. v8 currently holds the LONG side and v9 the SHORT side,
++    # which wrote landscape coordinates (e.g. 3040,1440) and rotated the whole system.
++    # Swap v8/v9 so the call receives width = short side, height = long side (portrait).
++    move v4, v8
+ 
+-    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    move v8, v9
+ 
+-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
++    move v9, v4
+ 
+-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++    const/4 v11, 0x1
+ 
+-    move-result-object v0
++    const/4 v12, -0x1
+ 
+-    invoke-static {v2, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+-
+-    invoke-virtual {p1, v1}, Landroid/view/Display;->setUserPreferredDisplayMode(Landroid/view/Display$Mode;)V
+-    :try_end_3
+-    .catch Ljava/lang/Exception; {:try_start_3 .. :try_end_3} :catch_2
+-
+-    goto :goto_5
+-
+-    :catch_2
+-    move-exception p1
+-
+-    const-string v0, "setUserPreferredDisplayMode() failed"
+-
+-    invoke-static {v2, v0, p1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++    # setForcedDisplaySizeDensity(displayId, width=short, height=long, density, scalingMode, densityForApp)
++    invoke-interface/range {v6 .. v12}, Landroid/view/IWindowManager;->setForcedDisplaySizeDensity(IIIIZI)V
++    :try_end_0
++    goto :goto_0
+ 
+-    :goto_5
+-    invoke-static {p0}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
++    :catch_0
++    move-exception v0
+ 
+-    sget-object p0, Lcom/samsung/android/settings/Rune;->COMMON_CONFIG_PACKAGE_NAME_SMART_MANAGER:Ljava/lang/String;
++    const-string v1, "SecDisplayUtils"
+ 
+-    const-string p0, "This device doesn\'t support multi resolution"
++    const-string v4, "setForcedDisplaySizeDensity() failed"
+ 
+-    invoke-static {v2, p0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
++    invoke-static {v1, v4, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+ 
++    :goto_0
+     return-void
+ 
+-    :goto_6
+-    new-instance p1, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {p1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-static {v4}, Landroid/os/Debug;->getCallers(I)Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object p1
+-
+-    invoke-static {v2, p1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+-
+-    throw p0
++    .catch Landroid/os/RemoteException; {:try_start_0 .. :try_end_0} :catch_0
+ .end method
+ 
+ .method public static setRefreshrate(Landroid/content/Context;I)I

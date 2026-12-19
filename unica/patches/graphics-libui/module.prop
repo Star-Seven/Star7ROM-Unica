@@ -1,0 +1,4 @@
+id=graphics-libui
+name=Legacy gralloc mapper fallback
+author=Star7ROM
+description=NOPs the A17 requireMapper4() guard in libui.so so the Gralloc3/Gralloc2 fallback can bind a HIDL mapper@2.0 vendor.

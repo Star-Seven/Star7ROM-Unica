@@ -1,0 +1,28 @@
+Subject: [PATCH] Spawn native-isolated processes from the regular zygote
+
+One UI 9.5 Process.start routes a start whose zygotePolicyFlags carry the
+native bit (0x8) to Process.NATIVE_ZYGOTE_PROCESS. Unlike the 9.0 donor this
+build no longer gates that branch behind Flags.nativeFrameworkPrototype();
+the native path is always armed. Native isolated services that do not go
+through an app zygote - e.g. Chrome's NativeOnlySandboxedProcessServiceN
+when the app-zygote fallback is taken - hit it. The native zygote forks with
+clone3(), which this port's 4.14 kernel does not implement, so system_server
+gets an immediate "Broken pipe" and the process never starts. Clear the
+native bit before Process.start picks a server so zygote64 forks them like
+any other isolated process.
+
+---
+diff --git a/smali_classes3/android/os/Process.smali b/smali_classes3/android/os/Process.smali
+index 31b617c..c0b04f0 100644
+--- a/smali_classes3/android/os/Process.smali
++++ b/smali_classes3/android/os/Process.smali
+@@ -1919,7 +1919,7 @@
+         }
+     .end annotation
+ 
+-    and-int/lit8 v0, p15, 0x8
++    const/4 v0, 0x0
+ 
+     if-eqz v0, :cond_0
+ 
+

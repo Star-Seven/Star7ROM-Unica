@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Star-Seven <72426083+Star-Seven@users.noreply.github.com>
+Date: Wed, 19 Nov 2026 00:00:00 +0000
+Subject: [PATCH] Add EAD call-site shim to SemMdnieManager
+
+The EnvironmentAdaptiveDisplay APK (com.samsung.android.sead) calls
+SemMdnieManager;->setEadMode(I[I)V / setEadModeSub(I[I)V, the API 35
+two-argument shape. One UI 9.5 keeps only the three-argument form
+(setEadMode(II[I)V), so the APK's call site does not resolve and sead dies
+with NoSuchMethodError:
+
+  java.lang.NoSuchMethodError: No virtual method setEadMode(I[I)V in class
+  Lcom/samsung/android/hardware/display/SemMdnieManager;
+
+Re-declare the two-argument form as a thin overload that forwards to the
+three-argument method with a default index of 0. The stock binder ABI
+(ISemMdnieManager, SemMdnieManagerService) stays untouched; this only re-adds
+the client surface the APK links against. One UI 9.5 moved the class from
+smali_classes6 to smali_classes5, which is the only difference from the 9.0
+patch.
+---
+diff --git a/smali_classes5/com/samsung/android/hardware/display/SemMdnieManager.smali b/smali_classes5/com/samsung/android/hardware/display/SemMdnieManager.smali
+index 59dd81f1..755cb258 100644
+--- a/smali_classes5/com/samsung/android/hardware/display/SemMdnieManager.smali
++++ b/smali_classes5/com/samsung/android/hardware/display/SemMdnieManager.smali
+@@ -764,6 +764,26 @@
+     return v0
+ .end method
+ 
++.method public blacklist setEadMode(I[I)V
++    .locals 1
++
++    const/4 v0, 0x0
++
++    invoke-virtual {p0, p1, v0, p2}, Lcom/samsung/android/hardware/display/SemMdnieManager;->setEadMode(II[I)V
++
++    return-void
++.end method
++
++.method public blacklist setEadModeSub(I[I)V
++    .locals 1
++
++    const/4 v0, 0x0
++
++    invoke-virtual {p0, p1, v0, p2}, Lcom/samsung/android/hardware/display/SemMdnieManager;->setEadModeSub(II[I)V
++
++    return-void
++.end method
++
+ .method public blacklist setEadMode(II[I)V
+     .locals 1
+ 

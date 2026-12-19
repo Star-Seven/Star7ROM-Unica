@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Star7ROM <star7@local>
+Subject: [PATCH] (One UI 9.5) Disable Wi Fi 7 support
+
+---
+diff --git a/smali/com/samsung/android/server/wifi/driver/WifiDriverFeatureProvider.smali b/smali/com/samsung/android/server/wifi/driver/WifiDriverFeatureProvider.smali
+--- a/smali/com/samsung/android/server/wifi/driver/WifiDriverFeatureProvider.smali
++++ b/smali/com/samsung/android/server/wifi/driver/WifiDriverFeatureProvider.smali
+@@ -1166,26 +1166,8 @@
+ .end method
+ 
+ .method public isWifi7Supported()Z
+-    .locals 1
++    .locals 0
+ 
+-    iget-boolean v0, p0, Lcom/samsung/android/server/wifi/driver/WifiDriverFeatureProvider;->DBG:Z
+-
+-    if-eqz v0, :cond_0
+-
+-    invoke-virtual {p0}, Lcom/samsung/android/server/wifi/driver/WifiDriverFeatureProvider;->throwIfNotReady()V
+-
+-    :cond_0
+-    iget p0, p0, Lcom/samsung/android/server/wifi/driver/WifiDriverFeatureProvider;->mWifiStandard:I
+-
+-    const/4 v0, 0x4
+-
+-    if-lt p0, v0, :cond_1
+-
+-    const/4 p0, 0x1
+-
+-    return p0
+-
+-    :cond_1
+     const/4 p0, 0x0
+ 
+     return p0

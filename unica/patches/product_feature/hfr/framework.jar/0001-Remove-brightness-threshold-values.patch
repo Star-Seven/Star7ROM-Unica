@@ -1,0 +1,46 @@
+From 07c926f8501dc79448de504cc92c21431030261f Mon Sep 17 00:00:00 2001
+From: ExtremeXT <75576145+ExtremeXT@users.noreply.github.com>
+Date: Wed, 18 Jun 2025 20:17:36 +0300
+Subject: [PATCH] Remove brightness threshold values
+
+---
+ .../hardware/display/RefreshRateConfig.smali     | 16 ++++------------
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/smali_classes6/com/samsung/android/hardware/display/RefreshRateConfig.smali b/smali_classes6/com/samsung/android/hardware/display/RefreshRateConfig.smali
+index 695b4810..0dfd3d8b 100644
+--- a/smali_classes6/com/samsung/android/hardware/display/RefreshRateConfig.smali
++++ b/smali_classes6/com/samsung/android/hardware/display/RefreshRateConfig.smali
+@@ -265,7 +265,7 @@
+ 
+     if-eqz p2, :cond_3
+ 
+-    const-string v2, "89,91"
++    const-string v2, ""
+ 
+     goto :goto_2
+ 
+@@ -293,7 +293,7 @@
+ 
+     if-eqz p2, :cond_4
+ 
+-    const-string v1, "260,2500"
++    const-string v1, ""
+ 
+     :cond_4
+     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+@@ -498,9 +498,9 @@
+ 
+     const-string/jumbo v2, "persist.dm.passive.ambient_brightness"
+ 
+-    const-string v3, "89,91"
++    const-string v3, ""
+ 
+-    const-string v4, "260,2500"
++    const-string v4, ""
+ 
+     invoke-direct {v0, v3, v4, v1, v2}, Lcom/samsung/android/hardware/display/RefreshRateConfig$BrightnessThreshold;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+ 
+
+-- 
+2.45.2

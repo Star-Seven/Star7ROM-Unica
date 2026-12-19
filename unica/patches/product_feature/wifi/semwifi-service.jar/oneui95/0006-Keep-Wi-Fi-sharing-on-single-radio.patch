@@ -1,0 +1,65 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Star7ROM <star7@local>
+Date: Wed, 19 Nov 2026 00:00:00 +0000
+Subject: [PATCH] (One UI 9.5) Keep Wi Fi sharing on single radio
+
+labels and moved the log helper to DLog$$ExternalSyntheticOutline0, so the
+9.0 patch no longer applies at exact context. The edit itself is unchanged.
+
+---
+ smali/com/samsung/android/server/wifi/ap/SemSoftApManager.smali | 40 ++++------------------------------------
+ 1 file changed, 4 insertion(+), 36 deletion(-)
+
+diff --git a/smali/com/samsung/android/server/wifi/ap/SemSoftApManager.smali b/smali/com/samsung/android/server/wifi/ap/SemSoftApManager.smali
+--- a/smali/com/samsung/android/server/wifi/ap/SemSoftApManager.smali
++++ b/smali/com/samsung/android/server/wifi/ap/SemSoftApManager.smali
+@@ -4845,45 +4845,13 @@
+ .end method
+ 
+ .method public readWifiSharingMode()Z
+-    .locals 3
++    .locals 1
+ 
+-    iget-object v0, p0, Lcom/samsung/android/server/wifi/ap/SemSoftApManager;->mWifiInjector:Lcom/samsung/android/server/wifi/SemWifiInjector;
++    const/4 v0, 0x1
+ 
+-    invoke-virtual {v0}, Lcom/samsung/android/server/wifi/SemWifiInjector;->getWifiApSettingsDBManager()Lcom/samsung/android/server/wifi/ap/SemWifiApSettingsDBManager;
++    iput-boolean v0, p0, Lcom/samsung/android/server/wifi/ap/SemSoftApManager;->mIsWifiSharingModeEnabled:Z
+ 
+-    move-result-object v0
+-
+-    invoke-virtual {v0}, Lcom/samsung/android/server/wifi/ap/SemWifiApSettingsDBManager;->getWifiSharingSettingsDB()I
+-
+-    move-result v0
+-
+-    const/4 v1, 0x1
+-
+-    if-ne v0, v1, :cond_0
+-
+-    goto :goto_0
+-
+-    :cond_0
+-    const/4 v1, 0x0
+-
+-    :goto_0
+-    iput-boolean v1, p0, Lcom/samsung/android/server/wifi/ap/SemSoftApManager;->mIsWifiSharingModeEnabled:Z
+-
+-    new-instance v0, Ljava/lang/StringBuilder;
+-
+-    const-string v1, "readWifiSharingMode-> "
+-
+-    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    iget-boolean v1, p0, Lcom/samsung/android/server/wifi/ap/SemSoftApManager;->mIsWifiSharingModeEnabled:Z
+-
+-    const-string v2, "SemSoftApManager"
+-
+-    invoke-static {v0, v1, v2}, Lcom/samsung/android/server/wifi/ByteUtil$$ExternalSyntheticOutline0;->m(Ljava/lang/StringBuilder;ZLjava/lang/String;)V
+-
+-    iget-boolean p0, p0, Lcom/samsung/android/server/wifi/ap/SemSoftApManager;->mIsWifiSharingModeEnabled:Z
+-
+-    return p0
++    return v0
+ .end method
+ 
+ .method public final registerCallback()V

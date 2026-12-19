@@ -1,0 +1,26 @@
+--- a/smali_classes3/com/samsung/android/settings/display/controller/SecEADPreferenceController.smali
++++ b/smali_classes3/com/samsung/android/settings/display/controller/SecEADPreferenceController.smali
+@@ -240,22 +240,7 @@
+ .method public getAvailabilityStatus()I
+     .locals 1
+ 
+-    sget-object v0, Lcom/samsung/android/settings/Rune;->COMMON_CONFIG_PACKAGE_NAME_SMART_MANAGER:Ljava/lang/String;
+-
+-    iget-object p0, p0, Lcom/android/settingslib/core/AbstractPreferenceController;->mContext:Landroid/content/Context;
+-
+-    invoke-static {p0}, Lcom/samsung/android/settings/display/SecDisplayUtils;->isDesktopWindowingAndNonDefaultDisplay(Landroid/content/Context;)Z
+-
+-    move-result p0
+-
+-    if-eqz p0, :cond_0
+-
+-    const/4 p0, 0x5
+-
+-    return p0
+-
+-    :cond_0
+-    const/4 p0, 0x0
++    const/4 p0, 0x2
+ 
+     return p0
+ .end method

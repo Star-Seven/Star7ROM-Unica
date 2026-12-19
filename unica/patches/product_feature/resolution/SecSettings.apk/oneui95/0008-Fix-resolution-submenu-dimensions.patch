@@ -1,0 +1,244 @@
+Subject: [PATCH] Report the real resolution triplet in the resolution submenu
+
+ScreenResolutionFragment builds the three resolution option subtitles by
+scaling the getInitialDisplaySize() base with per-current-resolution donor
+multipliers (x1/x1.5/x2, x2/3/x3/2/x4/3, ...). On the 3040x1440 20:9 Note10+
+the same multipliers turn the native size into inflated values (4053x1920,
+4560x2160, 6080x2880...). Report the fixed d2xks triplet instead, independent
+of the currently selected resolution: HD+ 1520x720, FHD+ 2280x1080, WQHD+
+3040x1440 (height x width, Samsung order).
+---
+--- a/smali_classes3/com/samsung/android/settings/display/ScreenResolutionFragment.smali
++++ b/smali_classes3/com/samsung/android/settings/display/ScreenResolutionFragment.smali
+@@ -996,218 +996,23 @@
+ 
+     invoke-virtual {v5, v0}, Ljava/text/NumberFormat;->setGroupingUsed(Z)V
+ 
+-    if-eqz v3, :cond_2
+-
+-    if-nez v4, :cond_2
+-
+-    move v0, p1
+-
+-    goto :goto_1
+-
+-    :cond_2
+-    move v0, v2
+-
+-    :goto_1
+-    if-eqz v3, :cond_3
+-
+-    if-nez v4, :cond_3
+-
+-    goto :goto_2
+-
+-    :cond_3
+-    move v2, p1
+-
+-    :goto_2
+-    iget p1, p0, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->mScreenResolution:I
+-
+-    const/4 v3, 0x3
+-
+-    const/4 v4, 0x2
+-
+-    if-eq p1, v1, :cond_6
+-
+-    if-eq p1, v4, :cond_5
+-
+-    if-eq p1, v3, :cond_4
+-
+-    invoke-static {v5, v2, v0}, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->formatDimensions(Ljava/text/NumberFormat;II)Ljava/lang/String;
+-
++    # d2xks (Note10+ 3040x1440, 20:9): always report the real triplet.
++    # Stock derives the options from getInitialDisplaySize() with donor
++    # per-current-mode multipliers, producing inflated values (e.g. 6080x2880).
++    const/16 v0, 0x5f0    # 1520 (HD+)
++    const/16 v2, 0x2d0    # 720
++    invoke-static {v5, v0, v2}, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->formatDimensions(Ljava/text/NumberFormat;II)Ljava/lang/String;
+     move-result-object p1
+-
+-    mul-int/lit8 v3, v2, 0x3
+-
+-    div-int/2addr v3, v4
+-
+-    mul-int/lit8 v6, v0, 0x3
+-
+-    div-int/2addr v6, v4
+-
+-    invoke-static {v5, v3, v6}, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->formatDimensions(Ljava/text/NumberFormat;II)Ljava/lang/String;
+-
+-    move-result-object v3
+-
+-    mul-int/lit8 v4, v2, 0x2
+-
+-    mul-int/lit8 v6, v0, 0x2
+-
+-    invoke-static {v5, v4, v6}, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->formatDimensions(Ljava/text/NumberFormat;II)Ljava/lang/String;
+-
+-    move-result-object v4
+-
+-    mul-int/lit8 v2, v2, 0x9
+-
+-    div-int/lit8 v2, v2, 0x5
+-
+-    mul-int/lit8 v0, v0, 0x9
+-
+-    div-int/lit8 v0, v0, 0x5
+-
+-    invoke-static {v5, v2, v0}, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->formatDimensions(Ljava/text/NumberFormat;II)Ljava/lang/String;
+-
+-    goto/16 :goto_4
+-
+-    :cond_4
+-    int-to-float p1, v2
+-
+-    const v3, 0x3f0e3bcd    # 0.5556f
+-
+-    mul-float v4, p1, v3
+-
+-    float-to-int v4, v4
+-
+-    int-to-float v6, v0
+-
+-    mul-float/2addr v3, v6
+-
+-    float-to-int v3, v3
+-
+-    invoke-static {v5, v4, v3}, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->formatDimensions(Ljava/text/NumberFormat;II)Ljava/lang/String;
+-
++    const/16 v0, 0x8e8    # 2280 (FHD+)
++    const/16 v2, 0x438    # 1080
++    invoke-static {v5, v0, v2}, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->formatDimensions(Ljava/text/NumberFormat;II)Ljava/lang/String;
+     move-result-object v3
+-
+-    const v4, 0x3f5559b4    # 0.8334f
+-
+-    mul-float v7, p1, v4
+-
+-    float-to-int v7, v7
+-
+-    mul-float/2addr v4, v6
+-
+-    float-to-int v4, v4
+-
+-    invoke-static {v5, v7, v4}, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->formatDimensions(Ljava/text/NumberFormat;II)Ljava/lang/String;
+-
++    const/16 v0, 0xbe0    # 3040 (WQHD+)
++    const/16 v2, 0x5a0    # 1440
++    invoke-static {v5, v0, v2}, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->formatDimensions(Ljava/text/NumberFormat;II)Ljava/lang/String;
+     move-result-object v4
+-
+-    const v7, 0x3f8e3bcd    # 1.1112f
+-
+-    mul-float/2addr p1, v7
+-
+-    float-to-int p1, p1
+-
+-    mul-float/2addr v6, v7
+-
+-    float-to-int v6, v6
+-
+-    invoke-static {v5, p1, v6}, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->formatDimensions(Ljava/text/NumberFormat;II)Ljava/lang/String;
+-
+-    move-result-object p1
+-
+-    invoke-static {v5, v2, v0}, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->formatDimensions(Ljava/text/NumberFormat;II)Ljava/lang/String;
+-
+-    move-object v9, v4
+-
+-    move-object v4, p1
+-
+-    move-object p1, v3
+-
+-    :goto_3
+-    move-object v3, v9
+-
+     goto :goto_4
+ 
+-    :cond_5
+-    div-int/lit8 p1, v2, 0x2
+-
+-    div-int/lit8 v3, v0, 0x2
+-
+-    invoke-static {v5, p1, v3}, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->formatDimensions(Ljava/text/NumberFormat;II)Ljava/lang/String;
+-
+-    move-result-object p1
+-
+-    mul-int/lit8 v3, v2, 0x3
+-
+-    div-int/lit8 v3, v3, 0x4
+-
+-    mul-int/lit8 v4, v0, 0x3
+-
+-    div-int/lit8 v4, v4, 0x4
+-
+-    invoke-static {v5, v3, v4}, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->formatDimensions(Ljava/text/NumberFormat;II)Ljava/lang/String;
+-
+-    move-result-object v3
+-
+-    invoke-static {v5, v2, v0}, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->formatDimensions(Ljava/text/NumberFormat;II)Ljava/lang/String;
+-
+-    move-result-object v4
+-
+-    mul-int/lit8 v2, v2, 0x9
+-
+-    div-int/lit8 v2, v2, 0xa
+-
+-    mul-int/lit8 v0, v0, 0x9
+-
+-    div-int/lit8 v0, v0, 0xa
+-
+-    invoke-static {v5, v2, v0}, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->formatDimensions(Ljava/text/NumberFormat;II)Ljava/lang/String;
+-
+-    goto :goto_4
+-
+-    :cond_6
+-    div-int/lit8 p1, v2, 0x3
+-
+-    mul-int/2addr p1, v4
+-
+-    div-int/lit8 v6, v0, 0x3
+-
+-    mul-int/2addr v6, v4
+-
+-    invoke-static {v5, p1, v6}, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->formatDimensions(Ljava/text/NumberFormat;II)Ljava/lang/String;
+-
+-    move-result-object p1
+-
+-    invoke-static {v5, v2, v0}, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->formatDimensions(Ljava/text/NumberFormat;II)Ljava/lang/String;
+-
+-    move-result-object v4
+-
+-    mul-int/lit8 v6, v2, 0x4
+-
+-    div-int/2addr v6, v3
+-
+-    mul-int/lit8 v7, v0, 0x4
+-
+-    div-int/2addr v7, v3
+-
+-    invoke-static {v5, v6, v7}, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->formatDimensions(Ljava/text/NumberFormat;II)Ljava/lang/String;
+-
+-    move-result-object v3
+-
+-    mul-int/lit8 v2, v2, 0x6
+-
+-    div-int/lit8 v2, v2, 0x5
+-
+-    mul-int/lit8 v0, v0, 0x6
+-
+-    div-int/lit8 v0, v0, 0x5
+-
+-    invoke-static {v5, v2, v0}, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->formatDimensions(Ljava/text/NumberFormat;II)Ljava/lang/String;
+-
+-    move-object v9, v4
+-
+-    move-object v4, v3
+-
+-    goto :goto_3
+-
+     :goto_4
+     iget-object v0, p0, Lcom/samsung/android/settings/display/ScreenResolutionFragment;->mSubTitleList:Ljava/util/ArrayList;
+ 
+

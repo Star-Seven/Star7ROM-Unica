@@ -1,0 +1,19 @@
+# Disable OEM unlock toggle
+ro.oem_unlock_supported=0
+
+# Force GPU (non-HWC) virtual display path for screen recording. The Exynos
+# HWC 2.2 SE on this target cannot drive HWC virtual displays, so screen
+# capture reports 0 frames otherwise. Confirmed via the hwc_vds_off test module
+# (debug.sf.enable_hwc_vds=0) which restores Samsung SmartCapture recording.
+debug.sf.enable_hwc_vds=0
+
+# Fix default ringtones. These name the S25 Ultra (ACH_*) set, which
+# unica/mods/sounds ships. Do not add a ro.config.media_sound override: the
+# source already sets it to Media_preview_Over_the_horizon.ogg, which exists,
+# whereas Media_preview_Touch_the_light.ogg ships in no donor and nothing reads
+# the prop anyway.
+ro.config.ringtone=ACH_Galaxy_Bells.ogg
+ro.config.notification_sound=ACH_Brightline.ogg
+ro.config.alarm_alert=ACH_Morning_Xylophone.ogg
+ro.config.ringtone_2=ACH_Atomic_Bell.ogg
+ro.config.notification_sound_2=ACH_Three_Star.ogg

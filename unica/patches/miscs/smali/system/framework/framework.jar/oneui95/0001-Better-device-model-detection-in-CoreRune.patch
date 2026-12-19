@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Star7ROM <star7@local>
+Subject: [PATCH] Better device/model detection in CoreRune
+
+---
+diff --git a/smali_classes5/com/samsung/android/rune/CoreRune.smali b/smali_classes5/com/samsung/android/rune/CoreRune.smali
+--- a/smali_classes5/com/samsung/android/rune/CoreRune.smali
++++ b/smali_classes5/com/samsung/android/rune/CoreRune.smali
+@@ -3052,7 +3052,7 @@
+ 
+     sput-boolean v0, Lcom/samsung/android/rune/CoreRune;->FW_USE_LITE_TASK_DESCRIPTION_CHANGED:Z
+ 
+-    const-string/jumbo v0, "ro.product.device"
++    const-string/jumbo v0, "ro.product.vendor.device"
+ 
+     invoke-static {v0}, Landroid/os/SystemProperties;->get(Ljava/lang/String;)Ljava/lang/String;
+ 
+@@ -4208,7 +4208,7 @@
+ 
+     const-string/jumbo v12, "None"
+ 
+-    const-string/jumbo v14, "ro.product.model"
++    const-string/jumbo v14, "ro.product.vendor.model"
+ 
+     invoke-static {v14, v12}, Landroid/os/SystemProperties;->get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+ 

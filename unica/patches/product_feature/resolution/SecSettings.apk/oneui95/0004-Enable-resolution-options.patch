@@ -1,0 +1,11 @@
+--- a/smali_classes3/com/samsung/android/settings/display/controller/SecScreenResolutionSingleChoiceController.smali
++++ b/smali_classes3/com/samsung/android/settings/display/controller/SecScreenResolutionSingleChoiceController.smali
+@@ -586,7 +586,7 @@
+ 
+     :cond_2
+     :goto_0
+-    const/4 p0, 0x5
++    const/4 p0, 0x0
+ 
+     return p0
+ .end method

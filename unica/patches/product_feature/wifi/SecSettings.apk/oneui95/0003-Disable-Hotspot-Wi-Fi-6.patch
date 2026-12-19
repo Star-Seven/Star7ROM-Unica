@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Star7ROM <star7@local>
+Date: Wed, 19 Nov 2026 00:00:00 +0000
+Subject: [PATCH] (One UI 9.5) Disable Hotspot Wi Fi 6
+
+Rebased onto the QPR2 SecSettings.apk. One UI 9.5 moved Utils to
+smali_classes2, rewrote the Wi-Fi 6 and security dropdown controllers, and
+renumbered the wifi_ap_*_security_type_entries arrays. The edits keep the
+same intent: hide Wi-Fi 7, hide the Wi-Fi 6 hotspot option, and drop the
+Enhanced Open entries from the AP security list.
+
+---
+diff --git a/smali_classes4/com/samsung/android/settings/wifi/mobileap/configure/WifiApConfigureSupportWifi6Controller.smali b/smali_classes4/com/samsung/android/settings/wifi/mobileap/configure/WifiApConfigureSupportWifi6Controller.smali
+index 9af9d4ef..5a8fce55 100644
+--- a/smali_classes4/com/samsung/android/settings/wifi/mobileap/configure/WifiApConfigureSupportWifi6Controller.smali
++++ b/smali_classes4/com/samsung/android/settings/wifi/mobileap/configure/WifiApConfigureSupportWifi6Controller.smali
+@@ -139,27 +139,8 @@
+ .end method
+ 
+ .method public getAvailabilityStatus()I
+-    .locals 1
+-
+-    iget-object p0, p0, Lcom/samsung/android/settings/wifi/mobileap/configure/WifiApConfigureSupportWifi6Controller;->mContext:Landroid/content/Context;
+-
+-    invoke-static {p0}, Lcom/samsung/android/settings/wifi/mobileap/utils/WifiApFrameworkUtils;->getSemWifiManager(Landroid/content/Context;)Lcom/samsung/android/wifi/SemWifiManager;
+-
+-    move-result-object p0
+-
+-    const/4 v0, 0x1
+-
+-    invoke-virtual {p0, v0}, Lcom/samsung/android/wifi/SemWifiManager;->isThisSoftApFeatureSupported(I)Z
+-
+-    move-result p0
+-
+-    if-eqz p0, :cond_f
+-
+-    const/4 p0, 0x0
+-
+-    return p0
++    .locals 0
+ 
+-    :cond_f
+     const/4 p0, 0x3
+ 
+     return p0

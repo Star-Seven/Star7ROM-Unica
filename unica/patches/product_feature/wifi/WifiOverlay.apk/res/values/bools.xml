@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AOSP SoftApManager.isBridgedApAvailable() keeps the STA beside the SoftAP
+         only when ApConfigUtil.isStaWithBridgedModeSupported() is true. That
+         helper requires this Wifi-module resource and a HAL {AP_BRIDGE, STA}
+         combo. The framework log "STA iface exist but device doesn't support
+         STA + Bridged AP" is printed only after isBridgedModeSupported() already
+         returned true, so the HAL advertises AP_BRIDGE and STA+AP and this
+         resource is the only gate left. The donor ships it false, so
+         SoftApManager takes the single-AP branch and the driver drops the STA. -->
+    <bool name="config_wifiStaWithBridgedSoftApConcurrencySupported">true</bool>
+</resources>

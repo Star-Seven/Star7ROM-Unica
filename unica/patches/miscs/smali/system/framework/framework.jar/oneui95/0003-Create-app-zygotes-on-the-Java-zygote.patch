@@ -1,0 +1,77 @@
+Subject: [PATCH] Create app zygotes on the Java zygote
+
+One UI 9.5 AppZygote picks the native zygote server (zygote_next,
+Process.NATIVE_ZYGOTE_PROCESS) whenever mIsNativeService is set, which is
+the case for Chrome's renderers (NativeOnlySandboxedProcessServiceN).
+Spawning that app zygote with clone3() is not supported by this port's
+4.14 kernel, so connectToZygoteIfNeededLocked swallows the Broken pipe,
+getProcess() returns null and startProcess() logs "App zygote is not
+initialized, falling back to regular zygote", then retries the same native
+server and fails again.
+
+Just rerouting that spawn through Process.ZYGOTE_PROCESS (zygote64) is not
+enough: the socket name and seInfo stay "native_app_zygote", and upstream
+sepolicy only allows zygote_next to dyntransition into that domain
+(`neverallow { domain -zygote_next } native_app_zygote:process
+dyntransition;`), so zygote64 is denied and the child aborts with
+`selinux_android_setcontext(... seinfo native_app_zygote ...) failed`
+(JNI FatalError in Zygote.cpp SpecializeCommon) before Chrome can fork a
+single renderer. Device evidence (chrome_zygote_20261218_110350: pid
+21619 ch_zygote, "Error setting context for app with uid 10232, seinfo
+native_app_zygote: Permission denied") confirms this exactly.
+
+Chrome's renderer services declare useAppZygote, and the app zygote is the
+path where the browser's classloader (base AAB plus its split APKs) is
+preloaded; forking the renderer from zygote64 directly gives it a
+base-only DexPathList and it dies with ClassNotFoundException on every
+:sandboxed_process0. Keeping the app zygote is therefore required.
+
+Use Process.ZYGOTE_PROCESS (zygote64) for both the child zygote creation
+and the fallback, give the child zygote the plain JAVA app-zygote socket
+name ("app_zygote" instead of "native_app_zygote") and always take the
+Java connect+preload branch. zygote64 forks that child with the same
+mechanism it uses for webview_zygote - plain fork, no clone3 - and sepolicy
+already allows `allow zygote app_zygote:process dyntransition`, so the
+fork is legal under enforcing SELinux. The Java branch also runs
+preloadApp(), which loads Chrome's ZygotePreload (split APKs + libchrome)
+into the app zygote; every renderer then inherits it. mIsNativeService
+stays untouched, so process naming and ProcessRecord accounting are
+unchanged.
+--- a/smali_classes3/android/os/AppZygote.smali
++++ b/smali_classes3/android/os/AppZygote.smali
+@@ -114,7 +114,7 @@
+ 
+     if-eqz v0, :cond_1
+ 
+-    sget-object v0, Landroid/os/Process;->NATIVE_ZYGOTE_PROCESS:Landroid/os/NativeZygoteProcess;
++    sget-object v0, Landroid/os/Process;->ZYGOTE_PROCESS:Landroid/os/ZygoteProcess;
+ 
+     goto :goto_1
+ 
+@@ -128,7 +128,7 @@
+ 
+     if-eqz v0, :cond_2
+ 
+-    const-string/jumbo v0, "native_app_zygote"
++    const-string/jumbo v0, "app_zygote"
+ 
+     goto :goto_2
+ 
+@@ -178,7 +178,7 @@
+ 
+     iget-boolean v3, v1, Landroid/os/AppZygote;->mIsNativeService:Z
+ 
+-    if-eqz v3, :cond_3
++    goto :cond_3
+ 
+     invoke-virtual {v0}, Landroid/os/ChildZygoteProcess;->getZygoteProcess()Landroid/os/IZygoteProcess;
+ 
+@@ -513,7 +513,7 @@
+ 
+     if-eqz v0, :cond_4
+ 
+-    sget-object v0, Landroid/os/Process;->NATIVE_ZYGOTE_PROCESS:Landroid/os/NativeZygoteProcess;
++    sget-object v0, Landroid/os/Process;->ZYGOTE_PROCESS:Landroid/os/ZygoteProcess;
+ 
+     goto :goto_3
+ 
