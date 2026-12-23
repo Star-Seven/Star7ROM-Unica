@@ -1,5 +1,9 @@
 # Changelog
 
+> Repo: <https://github.com/Star-Seven/Star7ROM-Unica>
+> Hobby project, worked on in spare time and not deeply researched or tuned —
+> use at your own risk.
+
 ## V2.2-9.5-Beta3.5
 
 Build on the S948BXXU7ZZLF donor (was ZZLC). Verified on d2xks; the other
