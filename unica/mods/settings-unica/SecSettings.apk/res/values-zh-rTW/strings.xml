@@ -86,10 +86,6 @@
     <string name="star7rom_ksu_version_title">KernelSU Next 版本</string>
     <string name="star7rom_ksu_mode_title">KernelSU hook 模式</string>
     <string name="star7rom_device_codename_title">裝置代號</string>
-    <string name="star7rom_bixby_category_title">Bixby 按鍵</string>
-    <string name="star7rom_bixby_single_action_title">單擊</string>
-    <string name="star7rom_bixby_double_action_title">雙擊</string>
-    <string name="star7rom_bixby_hold_action_title">長按</string>
     <string name="star7rom_rom_information_title">ROM 資訊</string>
     <string name="star7rom_rom_settings_title">ROM 設定</string>
     <string name="star7rom_rom_settings_summary">自訂 Star7ROM 功能與外觀</string>
@@ -105,7 +101,7 @@
     <string name="star7rom_guide_navigation_title">系統導覽與快速鍵</string>
     <string name="star7rom_guide_navigation_summary">裝置資訊快速鍵：輕觸「關於手機」查看硬體規格，長按任一設定可開啟其詳細資訊等。</string>
     <string name="star7rom_guide_settings_title">系統自訂</string>
-    <string name="star7rom_guide_settings_summary">設定自訂介面橫幅、硬體按鍵重新對應（Bixby 鍵）以及其他外觀選項。</string>
+    <string name="star7rom_guide_settings_summary">設定自訂介面橫幅以及其他外觀選項。</string>
     <string name="star7rom_guide_platform_title">平台架構與安全性</string>
     <string name="star7rom_guide_aod_title">Always On Display 校準</string>
     <string name="star7rom_guide_aod_summary">針對本移植最佳化低功耗顯示狀態與環境時鐘算繪。</string>
@@ -121,7 +117,7 @@
     <string name="star7rom_changelog_900_title">Star7ROM 9.0（目前）</string>
     <string name="star7rom_changelog_850_title">Star7ROM 8.5（歷史）</string>
     <string name="star7rom_website_unavailable">需要瀏覽器才能開啟外部連結。</string>
-    <string name="star7rom_changelog_900_summary">• 平台：基於 S721BXXSGEZK1 的 One UI 9.0（Android 17，API 37），移植至 Galaxy Note10 系列（d2x/d2s/d2xks）。\n• 國行版：保留 CHC 權限 APEX，國行應用程式全部可用；在 A17 CHC 韌體釋出前，已知 SafetyCenter 報錯維持可接受。\n• 設定：新增 Star7ROM 設定中心（Bixby 按鍵重新對應、重新啟動選單、自訂橫幅、裝置代號、更新紀錄）。\n• Root：KernelSU-Next + 使用者態 ksud，含 A17 移植期的系列修正。</string>
+    <string name="star7rom_changelog_900_summary">• 平台：基於 S721BXXSGEZK1 的 One UI 9.0（Android 17，API 37），移植至 Galaxy Note10 系列（d2x/d2s/d2xks）。\n• 國行版：保留 CHC 權限 APEX，國行應用程式全部可用；在 A17 CHC 韌體釋出前，已知 SafetyCenter 報錯維持可接受。\n• 設定：新增 Star7ROM 設定中心（重新啟動選單、自訂橫幅、裝置代號、更新紀錄）。\n• Root：KernelSU-Next + 使用者態 ksud，含 A17 移植期的系列修正。</string>
     <string name="star7rom_changelog_850_summary">• 歷史條目，僅供參考；目前版本為 9.0（Android 17）。</string>
     <string name="keywords_unica_settings">Star7ROM</string>
 </resources>

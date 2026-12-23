@@ -33,6 +33,65 @@ def write_xml(root, path):
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
 
+def apply_privacy_masking(decoded: Path) -> None:
+    """Mask IMEI / serial in SecDeviceInfoUtils unless the star7rom_show_*
+    Settings.System keys are set.
+
+    The A17-era getImei(Context;IZ) / (Context;I) signatures both drifted on
+    the 9.5 donor (build printed "imei (0 matches)"). Match any public static
+    getImei(Context, ...) returning String instead, so the hook follows the
+    overload set; the injected block only touches p0 (Context), which holds for
+    every static variant. When nothing matches, print the actual method
+    declarations instead of failing silently.
+    """
+    paths = sorted(
+        decoded.glob("smali_classes*/com/samsung/android/settings/deviceinfo/SecDeviceInfoUtils.smali")
+    )
+    if not paths:
+        return
+    source = paths[0].read_text()
+    for identity, method_re in (
+        ("imei", r"\.method public static getImei\(Landroid/content/Context;[^)]*\)Ljava/lang/String;"),
+        ("serial", r"\.method public static getSerialNumber\(Landroid/content/Context;\)Ljava/lang/String;"),
+    ):
+        if f":star7rom_show_{identity}" in source:
+            continue
+        pattern = re.compile(method_re + r"\n    \.(?:registers|locals) (\d+)")
+        injected = []
+
+        def inject(match, identity=identity, injected=injected):
+            injected.append(match)
+            reg = match.group(1)
+            header = match.group(0)[: -len(reg)] + str(max(4, int(reg)))
+            return header + f'''
+
+    if-eqz p0, :star7rom_show_{identity}
+    invoke-virtual {{p0}}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+    move-result-object v0
+    const-string v1, "star7rom_show_{identity}"
+    const/4 v2, 0x1
+    invoke-static {{v0, v1, v2}}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+    move-result v0
+    if-nez v0, :star7rom_show_{identity}
+    const-string v0, "********"
+    return-object v0
+    :star7rom_show_{identity}'''
+
+        source = pattern.sub(inject, source)
+        if not injected:
+            found = [
+                line.strip()
+                for line in source.splitlines()
+                if line.strip().startswith(".method")
+                and identity.lower() in line.lower()
+            ]
+            print(
+                f"[Star7ROM] warning: privacy masking hook skipped for {identity} "
+                f"(no matching public static method; found: {found[:4]})"
+            )
+    paths[0].write_text(source)
+
+
 def rebrand(source, codename):
     for old, new in (
         ('"OneROM 9.0.1.0"', '"Star7ROM V2.0"'),
@@ -47,7 +106,6 @@ def rebrand(source, codename):
         ('"OneROM 9.0 settings"', '"Star7ROM Settings"'),
         ('"OneROM 9.0 Information"', '"Star7ROM Information"'),
         ('"OneROM 9.0 Features"', '"Star7ROM Features"'),
-        ("OneROMBixbyKey", "Star7ROMBixbyKey"),
         ("ro.onerom.", "ro.star7rom."),
         ("Welcome to OneROM 9.0 for Samsung Galaxy S10 (beyond1lte).",
          f"Welcome to Star7ROM 9.0 for Galaxy Note10 series ({codename})."),
@@ -217,55 +275,8 @@ def prepare(module, decoded, codename):
                     break
             activity_path.write_text(source)
 
-    # 11. IMEI / serial privacy masking in SecDeviceInfoUtils.
-    #    A17 declares getImei(Context;IZ); the One UI 9.5 donor drops the Z flag.
-    utils_path = decoded / "smali_classes3/com/samsung/android/settings/deviceinfo/SecDeviceInfoUtils.smali"
-    if utils_path.exists():
-        source = utils_path.read_text()
-        for identity, signature in (
-            ("imei", "getImei(Landroid/content/Context;IZ)Ljava/lang/String;"),
-            ("imei", "getImei(Landroid/content/Context;I)Ljava/lang/String;"),
-            ("serial", "getSerialNumber(Landroid/content/Context;)Ljava/lang/String;"),
-        ):
-            if f":star7rom_show_{identity}" in source:
-                continue
-            # SGEZK1 declares these with .registers (locals are derived from the
-            # signature); 3+ locals are required by the injected block.
-            pattern = rf"(\.method public static {re.escape(signature)}\n    \.(?:registers|locals) )(\d+)"
-            def inject(match):
-                return match.group(1) + str(max(4, int(match.group(2)))) + f'''
-
-    if-eqz p0, :star7rom_show_{identity}
-    invoke-virtual {{p0}}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
-    move-result-object v0
-    const-string v1, "star7rom_show_{identity}"
-    const/4 v2, 0x1
-    invoke-static {{v0, v1, v2}}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
-    move-result v0
-    if-nez v0, :star7rom_show_{identity}
-    const-string v0, "********"
-    return-object v0
-    :star7rom_show_{identity}'''
-            source, count = re.subn(pattern, inject, source)
-            if count != 1:
-                print(f"[Star7ROM] warning: privacy masking hook skipped for {identity} ({count} matches)")
-        utils_path.write_text(source)
-
-    # 12. Manifest: register the Bixby key action activity.
-    manifest_path = decoded / "AndroidManifest.xml"
-    if manifest_path.exists():
-        manifest = ET.parse(manifest_path).getroot()
-        application = manifest.find("application")
-        activity = "io.mesalabs.unica.BixbyKeyActionActivity"
-        if not any(item.get(ANDROID + "name") == activity for item in application.findall("activity")):
-            ET.SubElement(application, "activity", {
-                ANDROID + "name": activity, ANDROID + "exported": "false",
-                ANDROID + "excludeFromRecents": "true", ANDROID + "noHistory": "true",
-                ANDROID + "taskAffinity": "", ANDROID + "showWhenLocked": "true",
-                ANDROID + "theme": "@android:style/Theme.Translucent.NoTitleBar",
-            })
-        write_xml(manifest, manifest_path)
-
+    # 11. IMEI / serial privacy masking in SecDeviceInfoUtils (drift-robust).
+    apply_privacy_masking(decoded)
 
 if __name__ == "__main__":
     codename = sys.argv[3] if len(sys.argv) > 3 else "d2xks"

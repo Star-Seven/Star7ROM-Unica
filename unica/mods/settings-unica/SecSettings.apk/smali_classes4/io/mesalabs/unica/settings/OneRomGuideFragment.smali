@@ -153,7 +153,7 @@
 
     invoke-virtual {v1, v3}, Landroidx/preference/Preference;->setTitle(Ljava/lang/CharSequence;)V
 
-    const-string v3, "Personalize your device with Star7ROM Settings: adjust launcher animations, customize status banners, and remap the Bixby button."
+    const-string v3, "Personalize your device with Star7ROM Settings: adjust launcher animations, customize status banners, and more."
 
     invoke-virtual {v1, v3}, Landroidx/preference/Preference;->setSummary(Ljava/lang/CharSequence;)V
 

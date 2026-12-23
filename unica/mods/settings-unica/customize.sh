@@ -23,10 +23,6 @@ python3 "$MODPATH/prepare.py" \
     "$APKTOOL_DIR/system/priv-app/SecSettings/SecSettings.apk" \
     "${TARGET_CODENAME:-d2xks}" || exit 1
 
-# Route Bixby key single/double/hold presses through the UN1CA activity.
-python3 "$MODPATH/patch_bixby.py" \
-    "$APKTOOL_DIR/system/priv-app/SecSettings/SecSettings.apk/smali_classes4" || exit 1
-
 # Register the top-level entry in Settings search.
 if [ -f "$WORK_DIR/system/system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk" ]; then
     DECODE_APK "system" "system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk"

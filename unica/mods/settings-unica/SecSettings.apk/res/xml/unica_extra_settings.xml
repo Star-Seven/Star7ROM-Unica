@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen android:title="@string/unica_extra_settings_title" settings:hierarchicalParentFragment="io.mesalabs.unica.settings.UnicaSettingsFragment" settings:topLevelPreferenceKey="unica_extra_settings"
-  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:settings="http://schemas.android.com/apk/res-auto">
-    <PreferenceCategory android:title="@string/star7rom_bixby_category_title">
-      <androidx.preference.SecDropDownPreference android:title="@string/star7rom_bixby_single_action_title" android:key="star7rom_bixby_single_action" android:summary="%s" settings:controller="io.mesalabs.unica.settings.extra.BixbyKeyActionPreferenceController" />
-      <androidx.preference.SecDropDownPreference android:title="@string/star7rom_bixby_double_action_title" android:key="star7rom_bixby_double_action" android:summary="%s" settings:controller="io.mesalabs.unica.settings.extra.BixbyKeyActionPreferenceController" />
-      <androidx.preference.SecDropDownPreference android:title="@string/star7rom_bixby_hold_action_title" android:key="star7rom_bixby_hold_action" android:summary="%s" settings:controller="io.mesalabs.unica.settings.extra.BixbyKeyActionPreferenceController" />
-    </PreferenceCategory>
-    <PreferenceCategory android:title="@string/star7rom_experimental_category_title">
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:settings="http://schemas.android.com/apk/res-auto">    <PreferenceCategory android:title="@string/star7rom_experimental_category_title">
       <androidx.preference.Preference android:title="@string/star7rom_backup_settings_title" android:key="star7rom_backup_settings" android:summary="@string/star7rom_backup_settings_summary" settings:controller="io.mesalabs.unica.settings.BackupRestorePreferenceController" />
       <androidx.preference.Preference android:title="@string/star7rom_restore_settings_title" android:key="star7rom_restore_settings" android:summary="@string/star7rom_restore_settings_summary" settings:controller="io.mesalabs.unica.settings.BackupRestorePreferenceController" />
     </PreferenceCategory>

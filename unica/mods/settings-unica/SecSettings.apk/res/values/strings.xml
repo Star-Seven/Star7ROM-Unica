@@ -17,10 +17,6 @@
     <string name="star7rom_ksu_version_title">KernelSU Next version</string>
     <string name="star7rom_ksu_mode_title">KernelSU hook mode</string>
     <string name="star7rom_device_codename_title">Device codename</string>
-    <string name="star7rom_bixby_category_title">Bixby key</string>
-    <string name="star7rom_bixby_single_action_title">Single press</string>
-    <string name="star7rom_bixby_double_action_title">Double press</string>
-    <string name="star7rom_bixby_hold_action_title">Press and hold</string>
     <string name="star7rom_rom_information_title">ROM Information</string>
     <string name="star7rom_rom_settings_title">ROM Settings</string>
     <string name="star7rom_rom_settings_summary">Customize Star7ROM features and appearance</string>
@@ -92,7 +88,7 @@
     <string name="star7rom_guide_navigation_title">System Navigation &amp; Shortcuts</string>
     <string name="star7rom_guide_navigation_summary">Device information shortcuts: Single-tap About Phone for hardware specification, double-tap for Software Details, or touch-and-hold to launch Developer Options.</string>
     <string name="star7rom_guide_settings_title">System Customization</string>
-    <string name="star7rom_guide_settings_summary">Configure custom interface banners, hardware key remapping (Bixby button), and system preferences via Star7ROM Settings.</string>
+    <string name="star7rom_guide_settings_summary">Configure custom interface banners, and system preferences via Star7ROM Settings.</string>
     <string name="star7rom_guide_platform_title">Platform Architecture &amp; Security</string>
     <string name="star7rom_guide_aod_title">Always On Display Calibration</string>
     <string name="star7rom_guide_aod_summary">Optimized low-power display state and ambient clock rendering calibrated for the Galaxy Note10 Dynamic AMOLED display panel.</string>
@@ -104,7 +100,7 @@
     <string name="star7rom_credits_unica_summary">Developed by MesaLabs (@salvogiangri) and contributors. Foundational ROM porting framework, smali modification engine, and One UI patches.</string>
     <string name="star7rom_credits_artisan_summary">Developed by the Artisan OS team. Over-the-air (OTA) update client, synchronization protocols, and system services.</string>
     <string name="star7rom_credits_extremerom_summary">Developed by ExtremeXT and contributors. Exynos 9820 hardware bringup, OneKernel source tree, KernelSU Next integration, and hardware adaptation for Galaxy Note10.</string>
-    <string name="star7rom_credits_star7rom_summary">Maintained by @DaManMikey. native Star7ROM Settings, privacy features, Bixby remapping, OTA backend, and UI refinements.</string>
+    <string name="star7rom_credits_star7rom_summary">Maintained by @DaManMikey. native Star7ROM Settings, privacy features, OTA backend, and UI refinements.</string>
     <string name="star7rom_credits_blackmesa_summary">Developed by BlackMesa123. One UI Settings Hook module architecture enabling custom Samsung Settings integration.</string>
     <string name="star7rom_related_title">Related Settings</string>
     <string name="star7rom_software_info_link">Software information</string>
@@ -113,7 +109,7 @@
     <string name="star7rom_changelog_900_title">Star7ROM 9.0 (Current)</string>
     <string name="star7rom_changelog_900_summary">• Base: One UI 9.0 (Android 17, API 37) on the S721BXXSGEZK1 donor, ported to the Galaxy Note10 series (d2x/d2s/d2xks).
 • China variant: keeps the CHC permission apex so all China apps work; known SafetyCenter crashes stay accepted until an A17 CHC build exists.
-• Settings: added the Star7ROM Settings hub (Bixby key remap, reboot menu, custom banner, device codename, changelog).
+• Settings: added the Star7ROM Settings hub (reboot menu, custom banner, device codename, changelog).
 • Root: KernelSU-Next with userspace ksud and the A17 bring-up fixes.</string>
     <string name="star7rom_changelog_850_title">Star7ROM 8.5 (Legacy)</string>
     <string name="star7rom_changelog_850_summary">• Historical entry kept for reference; the current build is 9.0 (Android 17).</string>
