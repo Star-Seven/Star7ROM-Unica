@@ -1,0 +1,32 @@
+# 0016: with a legacy HIDL session the engine's onAuthenticated hat can be empty,
+# and HidlToAidlCallbackConverter then passes a null HardwareAuthToken into
+# SemFaceAidlResponseHandler.onAuthenticationSucceeded (its own v0<=1 branch). The
+# consumer Lambda5 called HardwareAuthTokenUtils.toByteArray(null) -> NPE right at
+# the FIRST successful match (0014 now lets auth actually run). Fall back to a
+# zeroed 69-byte list exactly like 0015 so the unlock hat list stays well-formed.
+Subject: [PATCH] Guard auth-success hat token in SemFaceAidlResponseHandler consumer
+
+diff --git a/smali/com/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler$$ExternalSyntheticLambda5.smali b/smali/com/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler$$ExternalSyntheticLambda5.smali
+--- a/smali/com/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler$$ExternalSyntheticLambda5.smali
++++ b/smali/com/android/server/biometrics/sensors/face/aidl/SemFaceAidlResponseHandler$$ExternalSyntheticLambda5.smali
+@@ -49,10 +49,20 @@
+ 
+     invoke-direct {v2, v5, v1, v3, v4}, Landroid/hardware/face/Face;-><init>(Ljava/lang/CharSequence;IJ)V
+ 
++    if-eqz p0, :cond_null
++
+     invoke-static {p0}, Lcom/android/server/biometrics/HardwareAuthTokenUtils;->toByteArray(Landroid/hardware/keymaster/HardwareAuthToken;)[B
+ 
+     move-result-object p0
+ 
++    goto :goto_have
++
++    :cond_null
++    const/16 p0, 0x45
++
++    new-array p0, p0, [B
++
++    :goto_have
+     new-instance v1, Ljava/util/ArrayList;
+ 
+     invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V

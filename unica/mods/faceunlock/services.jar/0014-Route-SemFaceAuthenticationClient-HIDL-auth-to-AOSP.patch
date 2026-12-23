@@ -1,0 +1,26 @@
+# 0014: with a legacy HIDL session, getISessionWrapper$1 returns null (0010) and the
+# Sem doAuthenticate$1 used to throw RemoteException("session is null") from the
+# InitAppsHelper outline, so auth always failed and the face icon spun into lockout.
+# Route to the AOSP fallback: mHalInterfaceVersion=0 (<2) so doAuthenticate$1 calls
+# mSession.authenticate(opId) straight into HidlToAidlSessionAdapter -> engine (the
+# 9.0 path; Samsung's own :cond_1d invoke-super's here when mISehSession==null).
+Subject: [PATCH] Route legacy-HIDL auth in SemFaceAuthenticationClient to AOSP
+
+diff --git a/smali/com/android/server/biometrics/sensors/face/aidl/SemFaceAuthenticationClient.smali b/smali/com/android/server/biometrics/sensors/face/aidl/SemFaceAuthenticationClient.smali
+--- a/smali/com/android/server/biometrics/sensors/face/aidl/SemFaceAuthenticationClient.smali
++++ b/smali/com/android/server/biometrics/sensors/face/aidl/SemFaceAuthenticationClient.smali
+@@ -1619,9 +1619,11 @@
+     return-void
+ 
+     :cond_25
+-    const-string/jumbo v0, "session is null"
+-
+-    invoke-static {v0}, Lcom/android/server/pm/InitAppsHelper$$ExternalSyntheticBUOutline0;->m(Ljava/lang/String;)V
++    const-string/jumbo v0, "Legacy HIDL session: routing auth to AOSP fallback"
++
++    invoke-static {v2, v0}, Landroid/util/Slog;->w(Ljava/lang/String;Ljava/lang/String;)I
++
++    invoke-super {v1}, Lcom/android/server/biometrics/sensors/face/aidl/FaceAuthenticationClient;->doAuthenticate$1()V
+ 
+     return-void
+ .end method

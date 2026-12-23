@@ -1,9 +1,45 @@
 #!/usr/bin/env bash
 
-# Software face unlock for the Exynos9825 Note10 lineup: bind the AOSP
-# FaceManager path to the NOTE10 stack (bio.face app + faced + libFaceService),
-# restoring the stock native engine when it was debloated and adding the smali
-# wiring that lets enroll/auth flow through the untouched A17 UI.
+# Software face unlock for the Exynos9825 Note10 lineup
+# (d1/d1xks/d2s/d2x/d2xks) A17 build, route A: keep the A17 UI untouched and
+# make the AOSP FaceManager path connect to the device-correct engine
+# (the bio.face app + faced + the NOTE10 libFaceService).
+# The build input can arrive debloated of the face engine entirely, so this
+# module restores the STOCK NOTE10 native stack and re-binds it facePort-style:
+#   - faced_real (the ELF daemon) runs DIRECTLY via faced.rc with NO a12
+#     LD_PRELOAD - the engine executes against the A17 system libs (facePort
+#     config; the /system/lib64/a12 preload approach was abandoned).
+#   - the NOTE10 engine libs + HAL (libFaceService/libsecfr_engine/
+#     libsecfr_model/libteecl/libsavscmn/face.default.so, android.hardware.
+#     biometrics.face@1.0, vendor.samsung.hardware.biometrics.face@2.0/@3.0,
+#     android.hardware.biometrics.face-V4-ndk) whenever the target lacks them;
+#   - facePort section 7: the engine's C++ containers are private SAME-VERSION
+#     A12 copies (libutils_face.so / libstagefright_foundation_face.so, bound
+#     via DT_NEEDED in the shipped libFaceService.so) so SortedVector/ALooper
+#     is not corrupted by the A17 copies; libface_shim.so is the FIRST NEEDED
+#     and interposes BufferQueue::createBufferQueue/BufferItem, bridging the
+#     A12 engine's buffer ABI onto A17 libgui.
+# and adds:
+#   - services.jar: TWO smali edits. HidlToAidlSensorAdapter.getIBiometricsFace
+#     drops the SemFaceServiceExImpl()==null NPE trap so the STOCK
+#     BioFaceHidlAdapter fallback (already in the base, gated behind the trap)
+#     can run. With the V3 seh HAL absent (a.length=0 on this device) that
+#     fallback returns a real daemon that binds the bio.face app, so
+#     isHardwareDetected() -> true and enroll/auth flow through the app ->
+#     faced -> NOTE10 engine, all via the A17 AOSP FaceManager path.
+#     SemFaceEnrollClient.startHalOperation publishes its mPreviewSurface into
+#     BioFaceHidlAdapter.sEnrollPreviewSurface, so the adapter can pass the
+#     caller's Surface to BioFaceService in oneui8_preview_surface (the 9.5
+#     equivalent of the proven 9.0 FaceEnrollClient patch).
+#   - framework.jar: the bio.face AIDL set (app-visible) + the three missing
+#     IBiometricService sem* methods (local no-ops) so the app does not die
+#     with AbstractMethodError on lockout queries, plus thin
+#     DisplayManager.convertToBacklight / InputManager.getLidState wrappers;
+#   - the BioFaceService engine app (STOCK A17 S721B apk, /system/priv-app) +
+#     its privapp-permissions/sysconfig XMLs;
+#   - the faced IFaceDaemon service-context mapping + selinux backfill.
+# The base's ro.product.device/name/model are left alone here; section 3.5 only
+# claims the system-partition device the face engine keys off.
 
 LOG_STEP_IN "- Installing the face-unlock wiring (Exynos9825 ${TARGET_CODENAME:-unknown})"
 
@@ -152,18 +188,33 @@ _FACE_INSTALL_NATIVE
 # face.so, bound via DT_NEEDED in the shipped libFaceService.so (facePort
 # section 7), so the engine runtime is not corrupted by the A17 copies.
 # libface_shim.so is the FIRST NEEDED of libFaceService and interposes
-# BufferQueue::createBufferQueue / BufferItem, bridging the engine's buffer ABI
-# onto A17 libgui. The shipped faced.rc (no a12 setenv) is force-copied too.
-# All these .so get u:object_r:system_lib_file:s0 (OneROM convention).
-# The same per-target native/<codename>/system override applies here.
+# BufferQueue::createBufferQueue / BufferItem so the A17 framebuffer layout
+# satisfies the engine (9.0 working branch, byte-identical payload). The whole
+# native set below plus this shim is the 9.0 star-a17-kernel-stage1 working
+# reference, with ONE delta derived from this base's libgui: the legacy
+# android::Surface ctor slot inside libface_shim.so.
+# Device-proven base (see native/system/lib64/BASE_LIBGUI_PROOF.md, on-device
+# dump of /system/lib64/libgui.so a4dd8b3c): the base does NOT export the legacy
+# 3-arg android::Surface ctor libFaceService.so references (HAL dlopen -22), but
+# DOES export the 4-arg std::optional<SurfaceConfig> variant, which is exactly
+# the shim's dlsym target (nullopt config). So the shim builds a genuine
+# base-ABI Surface with no S721B/libgui clone (a whole-clone made faced_real
+# balloon ~15GB RSS and watchdog-reboot - two observations). platform
+# libgui.so/libui.so remain the providers. face_shim.c in files/ is the source
+# of this shim for reproduction. The shipped faced.rc (no a12 setenv) is
+# force-copied too.
+# All these .so get u:object_r:system_lib_file:s0 (OneROM convention). The same
+# per-target native/<codename>/system override applies.
 _FACE_INSTALL_PRIVLIBS()
 {
-    local REL DEST MODE
+    local REL DEST MODE SRC
     while IFS= read -r REL; do
         DEST="$REL"
+        SRC="$FACE_NATIVE/system/$REL"
+        [ -f "$SRC" ] || SRC="$MODPATH/native/system/$REL"
         mkdir -p "$FACE_SYSTEM/$(dirname "$DEST")"
         _FACE_ENSURE_DIR "$(dirname "$DEST")"
-        EVAL "cp -a \"$FACE_NATIVE/system/$REL\" \"$FACE_SYSTEM/$DEST\"" || exit 1
+        EVAL "cp -a \"$SRC\" \"$FACE_SYSTEM/$DEST\"" || exit 1
         MODE=644
         EVAL "chmod $MODE \"$FACE_SYSTEM/$DEST\"" || exit 1
         _FACE_META "$DEST" "$MODE"
@@ -186,6 +237,19 @@ _FACE_INSTALL_DIR priv-app/BioFaceService
 # payload that will be assembled into the ROM.
 APPLY_PATCH "system" "system/priv-app/BioFaceService/BioFaceService.apk" \
     "$MODPATH/BioFaceService.apk/0001-Route-enroll-preview-to-client-surface.patch"
+
+# 0002: when the AIDL daemon (com.samsung.android.bio.face.IFaceDaemon, served by
+# faced_real) has not registered yet, getDaemonAIDL() returns null and the stock
+# Daemon classes invoke IFaceDaemon.* on it -> NPE -> the engine app crash-loops
+# every bind (events.log: FaceService.java:126 IFaceDaemon request on null).
+# Decode of the S721B engine shows FIVE unguarded AIDL entry points the
+# framework can dispatch (request/preEnroll/getAuthenticatorId/enumerate/
+# postEnroll; challenge path goes through preEnroll, not request). Guard each and
+# fast-fail -1 (matching the N976N "no faced!" semantics); getDaemonAIDL()
+# re-queries the sm on every call when null, so the next request succeeds once
+# faced registers.
+APPLY_PATCH "system" "system/priv-app/BioFaceService/BioFaceService.apk" \
+    "$MODPATH/BioFaceService.apk/0002-Guard-Daemon-request-on-null-daemon.patch"
 
 # --- 1bc. make the engine app's FaceService bindable by system_server ---
 # On-device: adapter's app-bridge fallback (BioFaceHidlAdapter.ensureService)
@@ -403,6 +467,63 @@ if [ "${STAR7_FACE_SKIP_SERVICES_JAR:-0}" != "1" ]; then
     APPLY_PATCH "system" "system/framework/services.jar" \
         "$MODPATH/services.jar/0008-Reject-empty-HIDL-face-challenge.patch"
 
+    # 0009: the engine's preEnroll is a synchronous binder call that wedges
+    # forever (40-min [41] FaceGenerateChallengeClient, events.log 2026-12-22:
+    # engine alive, zero logs) when faced does not answer. 0008 only catches a
+    # return with status!=0; it never sees a preEnroll that never returns. Run
+    # the engine preEnroll on a daemon FutureTask thread and wait at most 2s;
+    # on timeout/interrupt the challenge reports status=1 so the framework
+    # unwedges no matter what faced does.
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/services.jar/0009-Bound-preEnroll-in-BioFaceHidlAdapter-generateChallenge.patch"
+
+    # 0010-0013: the 9.5 Sem AIDL face clients assume their session is
+    # Samsung's proprietary ISessionWrapper, but our engine supplies a legacy
+    # HIDL session (HidlToAidlSessionAdapter). Every unguarded
+    # check-cast ... ISessionWrapper then throws ClassCastException on the
+    # FaceHandler thread and kills system_server -> soft-reboot on lockscreen
+    # when templates exist. Guard authentication (0010, getISessionWrapper$1 ->
+    # null, doAuthenticate$1 logs "session is null"), TA load/unload
+    # (0011/0012 -> report not-loaded and finish), and the FaceProvider
+    # session-close teardown (0013, skip close) from the legacy adapter.
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/services.jar/0010-Guard-SemFaceAuthenticationClient-for-HIDL-session.patch"
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/services.jar/0011-Guard-SemFaceTALoadClient-for-HIDL-session.patch"
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/services.jar/0012-Guard-SemFaceTAUnloadClient-for-HIDL-session.patch"
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/services.jar/0013-Guard-FaceProvider-close-for-HIDL-session.patch"
+    # 0014: with a legacy HIDL session, getISessionWrapper$1 (0010) returns null,
+    # so the guarded auth used to no-op and leave the face icon spinning. Route
+    # that branch into the AOSP fallback (mHalInterfaceVersion=0 <2 ->
+    # mSession.authenticate(opId) -> HidlToAidlSessionAdapter -> engine), the same
+    # fallback Samsung's own :cond_1d invokes when mISehSession is null.
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/services.jar/0014-Route-SemFaceAuthenticationClient-HIDL-auth-to-AOSP.patch"
+    # 0015: after failed auths the lockout-reset path submits a null
+    # HardwareAuthToken; HidlToAidlSessionAdapter.resetLockout used to NPE in
+    # HardwareAuthTokenUtils.toByteArray and soft-rebooted system_server. Use a
+    # zeroed 69-byte list so the engine still resets lockout.
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/services.jar/0015-Guard-HidlToAidlSessionAdapter-resetLockout-null-token.patch"
+    # 0016: with the legacy HIDL session the engine can report a successful
+    # match with an empty hat; HidlToAidlCallbackConverter then forwards a null
+    # HardwareAuthToken (its own v0<=1 branch) and SemFaceAidlResponseHandler's
+    # consumer Lambda5 called toByteArray(null) -> NPE right at the first
+    # successful unlock. Same zeroed 69-byte hat fallback keeps the list intact.
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/services.jar/0016-Guard-auth-success-hat-token-in-SemFaceAidlResponseHandler-consumer.patch"
+    # 0017: same null-HardwareAuthToken toByteArray guard for the two remaining
+    # HidlToAidlSessionAdapter entrypoints (enroll / setFeature).
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/services.jar/0017-Guard-enroll-setFeature-token-in-HidlToAidlSessionAdapter.patch"
+    # 0018: this build's face SensorProps report maxEnrollmentsPerUser==1, so a
+    # second face ("add another") is rejected by hasReachedEnrollmentLimit before
+    # the engine runs (0% + black preview). Clamp to >=5 in the aidl Sensor.
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/services.jar/0018-Clamp-aidl-face-Sensor-enrollment-limit.patch"
+
     # Pre-flash guard (scripts/verify_smali_register_types.py): ART rejects at
     # class load iget/iput whose object register was clobbered with a String or
     # a foreign reference -- the exact shape that bootlooped the a1899749 build
@@ -413,7 +534,7 @@ if [ "${STAR7_FACE_SKIP_SERVICES_JAR:-0}" != "1" ]; then
     if [ "${STAR7_FACE_SKIP_SMALI_VERIFY:-0}" != "1" ]; then
         if ! python3 "$SRC_DIR/scripts/verify_smali_register_types.py" \
             --decode-dir "$APKTOOL_DIR/system/framework/services.jar/smali" \
-            --classes 'com.android.server.biometrics.sensors.face.hidl.HidlToAidlSensorAdapter,com.android.server.biometrics.sensors.face.hidl.HidlToAidlSessionAdapter,com.android.server.biometrics.sensors.face.hidl.BioFaceHidlAdapter,com.android.server.biometrics.sensors.face.hidl.BioFaceHidlAdapter$Receiver,com.android.server.biometrics.sensors.face.hidl.BioFaceHidlAdapter$FaceServiceConnection,com.android.server.biometrics.sensors.face.hidl.HidlToAidlCallbackConverter,com.android.server.biometrics.sensors.face.aidl.Sensor,com.android.server.biometrics.sensors.face.aidl.SemFaceEnrollClient,vendor.samsung.hardware.biometrics.face.V2_0.ISehBiometricsFace,vendor.samsung.hardware.biometrics.face.V2_0.ISehBiometricsFace$sehGetFaceTagCallback,vendor.samsung.hardware.biometrics.face.V2_0.ISehBiometricsFace$sehGetSecurityLevelCallback,vendor.samsung.hardware.biometrics.face.V2_0.ISehBiometricsFaceClientCallback,vendor.samsung.hardware.biometrics.face.V2_0.ISehBiometricsFaceClientCallback$Proxy,vendor.samsung.hardware.biometrics.face.V3_0.ISehBiometricsFace,vendor.samsung.hardware.biometrics.face.V3_0.ISehBiometricsFaceClientCallback,vendor.samsung.hardware.biometrics.face.V3_0.ISehBiometricsFaceClientCallback$Proxy'; then
+            --classes 'com.android.server.biometrics.sensors.face.hidl.HidlToAidlSensorAdapter,com.android.server.biometrics.sensors.face.hidl.HidlToAidlSessionAdapter,com.android.server.biometrics.sensors.face.hidl.BioFaceHidlAdapter,com.android.server.biometrics.sensors.face.hidl.BioFaceHidlAdapter$Receiver,com.android.server.biometrics.sensors.face.hidl.BioFaceHidlAdapter$FaceServiceConnection,com.android.server.biometrics.sensors.face.hidl.BioFaceHidlAdapter$GenerateChallengeCallable,com.android.server.biometrics.sensors.face.hidl.HidlToAidlCallbackConverter,com.android.server.biometrics.sensors.face.aidl.Sensor,com.android.server.biometrics.sensors.face.aidl.SemFaceEnrollClient,com.android.server.biometrics.sensors.face.aidl.SemFaceAuthenticationClient,com.android.server.biometrics.sensors.face.aidl.SemFaceTALoadClient,com.android.server.biometrics.sensors.face.aidl.SemFaceTAUnloadClient,com.android.server.biometrics.sensors.face.aidl.FaceProvider$$ExternalSyntheticLambda6,com.android.server.biometrics.sensors.face.aidl.SemFaceAidlResponseHandler$$ExternalSyntheticLambda5,vendor.samsung.hardware.biometrics.face.V2_0.ISehBiometricsFace,vendor.samsung.hardware.biometrics.face.V2_0.ISehBiometricsFace$sehGetFaceTagCallback,vendor.samsung.hardware.biometrics.face.V2_0.ISehBiometricsFace$sehGetSecurityLevelCallback,vendor.samsung.hardware.biometrics.face.V2_0.ISehBiometricsFaceClientCallback,vendor.samsung.hardware.biometrics.face.V2_0.ISehBiometricsFaceClientCallback$Proxy,vendor.samsung.hardware.biometrics.face.V3_0.ISehBiometricsFace,vendor.samsung.hardware.biometrics.face.V3_0.ISehBiometricsFaceClientCallback,vendor.samsung.hardware.biometrics.face.V3_0.ISehBiometricsFaceClientCallback$Proxy'; then
             LOGE "faceunlock: smali register-type guard FAILED (ART would reject at boot); inspect above findings"
             exit 1
         fi

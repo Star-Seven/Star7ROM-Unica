@@ -1,0 +1,24 @@
+# 0018: the face SensorProps for this build report maxEnrollmentsPerUser==1, so
+# the second enrollment hits hasReachedEnrollmentLimit ("Reached enrollment
+# limit") before the engine is asked, leaving the "add another face" screen
+# stuck at 0% with a black preview. Clamp the limit to a sane floor (5) when
+# building FaceSensorPropertiesInternal so multi-face enroll works like donor.
+Subject: [PATCH] Clamp face Sensor maxEnrollmentsPerUser to at least 5
+
+--- a/smali/com/android/server/biometrics/sensors/face/aidl/Sensor.smali	2026-12-23 01:25:45.787206650 +0000
++++ b/smali/com/android/server/biometrics/sensors/face/aidl/Sensor.smali	2026-12-23 01:25:45.790206648 +0000
+@@ -95,6 +95,14 @@
+ 
+     iget v4, v4, Landroid/hardware/biometrics/common/CommonProps;->maxEnrollmentsPerUser:I
+ 
++    const/4 v12, 0x5
++
++    if-ge v4, v12, :cond_max_ok
++
++    move v4, v12
++
++    :cond_max_ok
++
+     iget-byte v8, v1, Landroid/hardware/biometrics/face/SensorProps;->sensorType:B
+ 
+     iget-boolean v9, v1, Landroid/hardware/biometrics/face/SensorProps;->supportsDetectInteraction:Z

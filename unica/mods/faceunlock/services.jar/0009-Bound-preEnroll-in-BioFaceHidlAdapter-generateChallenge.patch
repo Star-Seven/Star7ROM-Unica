@@ -1,0 +1,140 @@
+--- a/smali/com/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$GenerateChallengeCallable.smali
++++ b/smali/com/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$GenerateChallengeCallable.smali
+@@ -0,0 +1,49 @@
++.class final Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$GenerateChallengeCallable;
++.super Ljava/lang/Object;
++.implements Ljava/util/concurrent/Callable;
++
++# instance fields
++.field private final mService:Lcom/samsung/android/bio/face/IFaceService;
++
++.field private final mToken:Landroid/os/IBinder;
++
++# direct methods
++.method constructor <init>(Lcom/samsung/android/bio/face/IFaceService;Landroid/os/IBinder;)V
++    .locals 0
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$GenerateChallengeCallable;->mService:Lcom/samsung/android/bio/face/IFaceService;
++
++    iput-object p2, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$GenerateChallengeCallable;->mToken:Landroid/os/IBinder;
++
++    return-void
++.end method
++
++.method public call()J
++    .locals 2
++
++    iget-object v0, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$GenerateChallengeCallable;->mService:Lcom/samsung/android/bio/face/IFaceService;
++
++    iget-object v1, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$GenerateChallengeCallable;->mToken:Landroid/os/IBinder;
++
++    invoke-interface {v0, v1}, Lcom/samsung/android/bio/face/IFaceService;->preEnroll(Landroid/os/IBinder;)J
++
++    move-result-wide v0
++
++    return-wide v0
++.end method
++
++.method public bridge synthetic call()Ljava/lang/Object;
++    .locals 2
++
++    invoke-virtual {p0}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$GenerateChallengeCallable;->call()J
++
++    move-result-wide v0
++
++    invoke-static {v0, v1}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
++
++    move-result-object v0
++
++    return-object v0
++.end method
+--- a/smali/com/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter.smali
++++ b/smali/com/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter.smali
+@@ -9,7 +9,9 @@
+ .annotation system Ldalvik/annotation/MemberClasses;
+     value = {
+         Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$Receiver;,
+-        Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$FaceServiceConnection;
++        Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$FaceServiceConnection;,
++
++        Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$GenerateChallengeCallable;
+     }
+ .end annotation
+ 
+@@ -770,7 +772,7 @@
+ .end method
+ 
+ .method public generateChallenge()Landroid/hardware/biometrics/face/V1_0/OptionalUint64;
+-    .locals 4
++    .locals 8
+ 
+     new-instance v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;
+ 
+@@ -789,19 +791,50 @@
+     return-object v0
+ 
+     :cond_0
++    new-instance v2, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$GenerateChallengeCallable;
++
++    iget-object v3, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mToken:Landroid/os/IBinder;
++
++    invoke-direct {v2, v1, v3}, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter$GenerateChallengeCallable;-><init>(Lcom/samsung/android/bio/face/IFaceService;Landroid/os/IBinder;)V
++
++    new-instance v4, Ljava/util/concurrent/FutureTask;
++
++    invoke-direct {v4, v2}, Ljava/util/concurrent/FutureTask;-><init>(Ljava/util/concurrent/Callable;)V
++
++    new-instance v5, Ljava/lang/Thread;
++
++    invoke-direct {v5, v4}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
++
++    const/4 v7, 0x1
++
++    invoke-virtual {v5, v7}, Ljava/lang/Thread;->setDaemon(Z)V
++
++    invoke-virtual {v5}, Ljava/lang/Thread;->start()V
++
+     :try_start_0
+-    iget-object v2, p0, Lcom/android/server/biometrics/sensors/face/hidl/BioFaceHidlAdapter;->mToken:Landroid/os/IBinder;
++    const-wide/16 v2, 0x2
+ 
+-    invoke-interface {v1, v2}, Lcom/samsung/android/bio/face/IFaceService;->preEnroll(Landroid/os/IBinder;)J
++    sget-object v6, Ljava/util/concurrent/TimeUnit;->SECONDS:Ljava/util/concurrent/TimeUnit;
+ 
+-    move-result-wide v1
++    invoke-virtual {v4, v2, v3, v6}, Ljava/util/concurrent/FutureTask;->get(JLjava/util/concurrent/TimeUnit;)Ljava/lang/Object;
++
++    move-result-object v2
+ 
+-    const/4 v3, 0x0
++    check-cast v2, Ljava/lang/Long;
++
++    invoke-virtual {v2}, Ljava/lang/Long;->longValue()J
++
++    move-result-wide v2
++
++    const/4 v4, 0x0
+ 
+-    iput v3, v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;->status:I
++    iput v4, v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;->status:I
+ 
+-    iput-wide v1, v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;->value:J
++    iput-wide v2, v0, Landroid/hardware/biometrics/face/V1_0/OptionalUint64;->value:J
+     :try_end_0
++    .catch Ljava/util/concurrent/TimeoutException; {:try_start_0 .. :try_end_0} :catch_0
++    .catch Ljava/util/concurrent/ExecutionException; {:try_start_0 .. :try_end_0} :catch_0
++    .catch Ljava/lang/InterruptedException; {:try_start_0 .. :try_end_0} :catch_0
+     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+ 
+     return-object v0
+@@ -811,7 +844,7 @@
+ 
+     const-string v2, "BioFaceHidlAdapter"
+ 
+-    const-string/jumbo v3, "generateChallenge failed"
++    const-string/jumbo v3, "generateChallenge timeout or failed"
+ 
+     invoke-static {v2, v3, v1}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+ 

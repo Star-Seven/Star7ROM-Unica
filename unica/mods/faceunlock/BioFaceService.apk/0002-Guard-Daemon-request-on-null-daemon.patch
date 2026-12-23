@@ -1,0 +1,72 @@
+--- a/smali/com/samsung/android/bio/face/service/FaceService$Daemon.smali
++++ b/smali/com/samsung/android/bio/face/service/FaceService$Daemon.smali
+@@ -602,6 +602,13 @@
+ 
+     :cond_0
+     iget-object v0, p0, Lcom/samsung/android/bio/face/service/FaceService$Daemon;->mDaemonAIDL:Lcom/samsung/android/bio/face/IFaceDaemon;
++    if-nez v0, :cond_aidl_ok
++
++    const/4 v0, -0x1
++
++    return v0
++
++    :cond_aidl_ok
+ 
+     invoke-interface {v0}, Lcom/samsung/android/bio/face/IFaceDaemon;->enumerate()I
+ 
+@@ -632,6 +639,13 @@
+ 
+     :cond_0
+     iget-object v0, p0, Lcom/samsung/android/bio/face/service/FaceService$Daemon;->mDaemonAIDL:Lcom/samsung/android/bio/face/IFaceDaemon;
++    if-nez v0, :cond_aidl_ok
++
++    const-wide/16 v0, -0x1
++
++    return-wide v0
++
++    :cond_aidl_ok
+ 
+     invoke-interface {v0}, Lcom/samsung/android/bio/face/IFaceDaemon;->getAuthenticatorId()J
+ 
+@@ -878,6 +892,13 @@
+ 
+     :cond_0
+     iget-object v0, p0, Lcom/samsung/android/bio/face/service/FaceService$Daemon;->mDaemonAIDL:Lcom/samsung/android/bio/face/IFaceDaemon;
++    if-nez v0, :cond_aidl_ok
++
++    const/4 v0, -0x1
++
++    return v0
++
++    :cond_aidl_ok
+ 
+     invoke-interface {v0}, Lcom/samsung/android/bio/face/IFaceDaemon;->postEnroll()I
+ 
+@@ -908,6 +929,13 @@
+ 
+     :cond_0
+     iget-object v0, p0, Lcom/samsung/android/bio/face/service/FaceService$Daemon;->mDaemonAIDL:Lcom/samsung/android/bio/face/IFaceDaemon;
++    if-nez v0, :cond_aidl_ok
++
++    const-wide/16 v0, -0x1
++
++    return-wide v0
++
++    :cond_aidl_ok
+ 
+     invoke-interface {v0}, Lcom/samsung/android/bio/face/IFaceDaemon;->preEnroll()J
+ 
+@@ -1056,6 +1084,13 @@
+ 
+     :cond_0
+     iget-object v0, p0, Lcom/samsung/android/bio/face/service/FaceService$Daemon;->mDaemonAIDL:Lcom/samsung/android/bio/face/IFaceDaemon;
++    if-nez v0, :cond_aidl_ok
++
++    const/4 v0, -0x1
++
++    return v0
++
++    :cond_aidl_ok
+ 
+     invoke-interface {v0, p1, p2, p3, p4}, Lcom/samsung/android/bio/face/IFaceDaemon;->request(I[B[BI)I
+ 

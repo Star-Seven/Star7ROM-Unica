@@ -1,0 +1,16 @@
+Subject: [PATCH] Guard FaceProvider session close for legacy HIDL sessions
+
+diff --git a/smali/com/android/server/biometrics/sensors/face/aidl/FaceProvider$$ExternalSyntheticLambda6.smali b/smali/com/android/server/biometrics/sensors/face/aidl/FaceProvider$$ExternalSyntheticLambda6.smali
+--- a/smali/com/android/server/biometrics/sensors/face/aidl/FaceProvider$$ExternalSyntheticLambda6.smali
++++ b/smali/com/android/server/biometrics/sensors/face/aidl/FaceProvider$$ExternalSyntheticLambda6.smali
+@@ -496,6 +496,10 @@
+ 
+     :try_start_1
+     iget-object v1, v1, Lcom/android/server/biometrics/sensors/face/aidl/AidlSession;->mSession:Landroid/hardware/biometrics/face/ISession;
++
++    instance-of v6, v1, Lcom/android/server/biometrics/sensors/face/aidl/ISessionWrapper;
++
++    if-eqz v6, :cond_f
+ 
+     check-cast v1, Lcom/android/server/biometrics/sensors/face/aidl/ISessionWrapper;
+ 

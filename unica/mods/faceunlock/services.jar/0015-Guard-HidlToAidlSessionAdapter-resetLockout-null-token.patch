@@ -1,0 +1,30 @@
+# 0015: FaceResetLockoutClient can submit null HardwareAuthToken (Samsung lockout
+# reset path); the adapter called HardwareAuthTokenUtils.toByteArray(null) and
+# NPE'd system_server (device soft-reboots after failed auths -> lockout reset).
+# Fall back to a zeroed 69-byte list so the HIDL engine still resets lockout.
+Subject: [PATCH] Guard HidlToAidlSessionAdapter.resetLockout against null token
+
+diff --git a/smali/com/android/server/biometrics/sensors/face/hidl/HidlToAidlSessionAdapter.smali b/smali/com/android/server/biometrics/sensors/face/hidl/HidlToAidlSessionAdapter.smali
+--- a/smali/com/android/server/biometrics/sensors/face/hidl/HidlToAidlSessionAdapter.smali
++++ b/smali/com/android/server/biometrics/sensors/face/hidl/HidlToAidlSessionAdapter.smali
+@@ -640,10 +640,20 @@
+ 
+     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
+ 
++    if-eqz p1, :cond_null
++
+     invoke-static {p1}, Lcom/android/server/biometrics/HardwareAuthTokenUtils;->toByteArray(Landroid/hardware/keymaster/HardwareAuthToken;)[B
+ 
+     move-result-object p1
+ 
++    goto :goto_have
++
++    :cond_null
++    const/16 p1, 0x45
++
++    new-array p1, p1, [B
++
++    :goto_have
+     const/4 v1, 0x0
+ 
+     :goto_0

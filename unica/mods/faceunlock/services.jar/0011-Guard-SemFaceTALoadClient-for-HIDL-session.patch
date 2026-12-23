@@ -1,0 +1,25 @@
+Subject: [PATCH] Guard SemFaceTALoadClient for legacy HIDL sessions
+
+diff --git a/smali/com/android/server/biometrics/sensors/face/aidl/SemFaceTALoadClient.smali b/smali/com/android/server/biometrics/sensors/face/aidl/SemFaceTALoadClient.smali
+--- a/smali/com/android/server/biometrics/sensors/face/aidl/SemFaceTALoadClient.smali
++++ b/smali/com/android/server/biometrics/sensors/face/aidl/SemFaceTALoadClient.smali
+@@ -23,7 +23,7 @@
+ .end method
+ 
+ .method public final startHalOperation()V
+-    .locals 2
++    .locals 3
+ 
+     iget-object v0, p0, Lcom/android/server/biometrics/sensors/HalClientMonitor;->mLazyDaemon:Ljava/util/function/Supplier;
+ 
+@@ -38,6 +38,10 @@
+     if-eqz v0, :cond_0
+ 
+     iget-object v0, v0, Lcom/android/server/biometrics/sensors/face/aidl/AidlSession;->mSession:Landroid/hardware/biometrics/face/ISession;
++
++    instance-of v2, v0, Lcom/android/server/biometrics/sensors/face/aidl/ISessionWrapper;
++
++    if-eqz v2, :cond_0
+ 
+     check-cast v0, Lcom/android/server/biometrics/sensors/face/aidl/ISessionWrapper;
+ 

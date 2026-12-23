@@ -1,0 +1,42 @@
+Subject: [PATCH] Guard SemFaceAuthenticationClient.getISessionWrapper for legacy HIDL sessions
+
+diff --git a/smali/com/android/server/biometrics/sensors/face/aidl/SemFaceAuthenticationClient.smali b/smali/com/android/server/biometrics/sensors/face/aidl/SemFaceAuthenticationClient.smali
+--- a/smali/com/android/server/biometrics/sensors/face/aidl/SemFaceAuthenticationClient.smali
++++ b/smali/com/android/server/biometrics/sensors/face/aidl/SemFaceAuthenticationClient.smali
+@@ -1721,23 +1721,27 @@
+ .end method
+ 
+ .method public final getISessionWrapper$1()Lcom/android/server/biometrics/sensors/face/aidl/ISessionWrapper;
+-    .locals 0
++    .locals 1
+ 
+     iget-object p0, p0, Lcom/android/server/biometrics/sensors/HalClientMonitor;->mLazyDaemon:Ljava/util/function/Supplier;
+ 
+     invoke-interface {p0}, Ljava/util/function/Supplier;->get()Ljava/lang/Object;
+ 
+-    move-result-object p0
+-
+-    check-cast p0, Lcom/android/server/biometrics/sensors/face/aidl/AidlSession;
++    move-result-object v0
++
++    check-cast v0, Lcom/android/server/biometrics/sensors/face/aidl/AidlSession;
++
++    if-eqz v0, :cond_0
++
++    iget-object v0, v0, Lcom/android/server/biometrics/sensors/face/aidl/AidlSession;->mSession:Landroid/hardware/biometrics/face/ISession;
++
++    instance-of p0, v0, Lcom/android/server/biometrics/sensors/face/aidl/ISessionWrapper;
+ 
+     if-eqz p0, :cond_0
+ 
+-    iget-object p0, p0, Lcom/android/server/biometrics/sensors/face/aidl/AidlSession;->mSession:Landroid/hardware/biometrics/face/ISession;
+-
+-    check-cast p0, Lcom/android/server/biometrics/sensors/face/aidl/ISessionWrapper;
+-
+-    return-object p0
++    check-cast v0, Lcom/android/server/biometrics/sensors/face/aidl/ISessionWrapper;
++
++    return-object v0
+ 
+     :cond_0
+     const/4 p0, 0x0

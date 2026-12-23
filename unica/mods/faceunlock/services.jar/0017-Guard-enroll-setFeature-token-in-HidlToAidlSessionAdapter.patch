@@ -1,0 +1,52 @@
+# 0017: same null-HardwareAuthToken toByteArray guard as 0015 for the two
+# remaining entrypoints of HidlToAidlSessionAdapter (enroll / setFeature). The
+# framework normally supplies a token, but a null one would NPE the same way the
+# resetLockout path originally did; zeroed-out 69-byte array keeps the HIDL shim
+# well-formed (engine re-validates/rejects as appropriate).
+Subject: [PATCH] Guard enroll/setFeature token entrypoints in HidlToAidlSessionAdapter
+
+diff --git a/smali/com/android/server/biometrics/sensors/face/hidl/HidlToAidlSessionAdapter.smali b/smali/com/android/server/biometrics/sensors/face/hidl/HidlToAidlSessionAdapter.smali
+--- a/smali/com/android/server/biometrics/sensors/face/hidl/HidlToAidlSessionAdapter.smali
++++ b/smali/com/android/server/biometrics/sensors/face/hidl/HidlToAidlSessionAdapter.smali
+@@ -134,10 +134,20 @@
+ 
+     invoke-direct {p2}, Ljava/util/ArrayList;-><init>()V
+ 
++    if-eqz p1, :cond_null_token
++
+     invoke-static {p1}, Lcom/android/server/biometrics/HardwareAuthTokenUtils;->toByteArray(Landroid/hardware/keymaster/HardwareAuthToken;)[B
+ 
+     move-result-object p1
+ 
++    goto :goto_have_token
++
++    :cond_null_token
++    const/16 p1, 0x45
++
++    new-array p1, p1, [B
++
++    :goto_have_token
+     const/4 p4, 0x0
+ 
+     move v0, p4
+@@ -845,10 +855,20 @@
+ 
+     invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
+ 
++    if-eqz p1, :cond_null_token2
++
+     invoke-static {p1}, Lcom/android/server/biometrics/HardwareAuthTokenUtils;->toByteArray(Landroid/hardware/keymaster/HardwareAuthToken;)[B
+ 
+     move-result-object p1
+ 
++    goto :goto_have_token2
++
++    :cond_null_token2
++    const/16 p1, 0x45
++
++    new-array p1, p1, [B
++
++    :goto_have_token2
+     const/4 v2, 0x0
+ 
+     move v3, v2

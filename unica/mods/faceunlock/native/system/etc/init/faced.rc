@@ -6,13 +6,12 @@ on fs
 # faced domain for the Note10's ORIGINAL ELF faced and has no script-interpreter
 # allowance for the wrapper, so the wrapper's `exec faced_real` is refused with
 # EACCES (init: ... exited with status 126, no avc) and faced never starts.
-# facePort-faithful runtime: no a12 LD_PRELOAD. The engine runs against the A17
-# system libs; its C++ containers are private same-version A12 copies
-# (libutils_face.so / libstagefright_foundation_face.so, bound via DT_NEEDED in
-# the shipped libFaceService.so) and libface_shim.so (FIRST NEEDED) interposes
-# BufferQueue::createBufferQueue / BufferItem to bridge the A12 engine's buffer
-# ABI onto A17 libgui. faced_real itself starts fine without the a12 libs
-# (verified E1); the old /system/lib64/a12 dir is no longer shipped.
+# No LD_PRELOAD and no global libgui replacement. The engine uses private
+# libutils_face.so / libstagefright_foundation_face.so, plus S721B One UI 9.0
+# libgui_face.so / libui_face.so / libnativecfms_face.so under unique SONAMEs.
+# libFaceService.so's DT_NEEDED names route its old Surface ABI dependency to
+# this set; the ZZKU platform libgui.so remains unchanged. libface_shim.so stays
+# first in DT_NEEDED and retains its BufferQueue/BufferItem bridge.
 service faced /system/bin/faced_real
     class late_start
     user system
