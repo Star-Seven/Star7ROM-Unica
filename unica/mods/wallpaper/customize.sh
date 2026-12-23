@@ -1,6 +1,10 @@
-# The donor ships HEVC 10-bit video wallpapers, which the Exynos9825 has no
-# 10-bit decoder for and which bloat wallpaper-res.apk. Swap them for the H.264
-# 8-bit clips (same frame timeline, ZIP-level edit) and re-sign.
+# The donor ships six "Infinity" video wallpapers as HEVC Main10 (10-bit) clips.
+# Exynos 9825 has no 10-bit HEVC hardware decoder, so they render black, and at
+# ~128MB each they make wallpaper-res.apk ~853MB. Swap them for the checked-in
+# H.264 8-bit 1440x3120 90fps GOP-10, no-B-frame clips (same frame timeline, so
+# resources_info.json is untouched) and re-sign with the platform key. The APK
+# is modified at the ZIP level and is deliberately not run through apktool
+# (KEEP_SIGNED_APKS_STOCK keeps it stock), so it is re-signed here.
 WALLPAPER_APK="$WORK_DIR/system/system/priv-app/wallpaper-res/wallpaper-res.apk"
 
 if [ ! -f "$WALLPAPER_APK" ]; then

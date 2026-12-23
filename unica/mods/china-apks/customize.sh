@@ -55,9 +55,54 @@ while IFS= read -r dir; do
         LOG "- Skipping the Fold8 9.0 China SecMediaProvider (keeping the 9.5 donor provider)"
         continue
     fi
+    if [ "$(basename "$dir")" = "RubinVersion38" ] || [ "$(basename "$dir")" = "RubinVersion39" ]; then
+        # CHC Modes & Routines is installed by the generation-gated block below.
+        continue
+    fi
     ADD_TO_WORK_DIR "s9480zcx" "system" "system/${dir#"$CHINA_TREE/"}" 0 0 755 "u:object_r:system_file:s0"
 done < <(find "$CHINA_TREE/app" "$CHINA_TREE/priv-app" \
     -mindepth 1 -maxdepth 1 -type d ! -name HoneyBoard | sort)
+
+# CHC Modes & Routines (com.samsung.android.rubin.app, internal name "Rubin").
+# The Modes & Routines "个性化服务" screen talks to Samsung's Runestone ATS;
+# the international donor build points at the global endpoint
+# (ats.di.runestone.samsung.com), which for a China Samsung account returns
+# USER_NOT_ENABLE_ALTERNATIVE_UI_SWITCH (surfaced as a misleading "please check
+# your network" toast). Swapping in the 国行 Rubin (which routes to the China
+# endpoint / account provisioning) is what fixes it.
+# The APK directory mirrors the file name (system/priv-app/RubinVersion3x/):
+#   One UI 9.0 -> RubinVersion38/RubinVersion38.apk   (SM-S9480 CHC 9.0 dump)
+#   One UI 9.5 -> RubinVersion39/RubinVersion39.apk preferred; until a 9.5-era
+#                 CHC 39 exists, the CHC 38 drops straight into 9.5 (verified on
+#                 device by the maintainer) and is used instead.
+# Drop the matching file under prebuilts/samsung/s9480zcx. The block stays
+# inert (with a warning) until a file is present, so a missing blob never
+# breaks an unrelated build.
+RUBIN_DIR=""
+if [ "${BUILD_ONEUI_95:-false}" = "true" ]; then
+    if [ -f "$CHINA_ROOT/system/priv-app/RubinVersion39/RubinVersion39.apk" ]; then
+        RUBIN_DIR="RubinVersion39"
+    elif [ -f "$CHINA_ROOT/system/priv-app/RubinVersion38/RubinVersion38.apk" ]; then
+        RUBIN_DIR="RubinVersion38"
+    fi
+else
+    if [ -f "$CHINA_ROOT/system/priv-app/RubinVersion38/RubinVersion38.apk" ]; then
+        RUBIN_DIR="RubinVersion38"
+    fi
+fi
+if [ -n "$RUBIN_DIR" ]; then
+    # Remove the base (international) Modes & Routines and any stale oat for
+    # every plausible layout; DELETE_FROM_WORK_DIR warns on missing paths.
+    for base in ModesMHS RubinVersion38 RubinVersion39; do
+        DELETE_FROM_WORK_DIR "system" "system/priv-app/$base"
+        DELETE_FROM_WORK_DIR "system" "system/priv-app/$base/oat"
+    done
+    LOG "- Installing the CHC Modes & Routines ($RUBIN_DIR)"
+    ADD_TO_WORK_DIR "s9480zcx" "system" "system/priv-app/$RUBIN_DIR" 0 0 755 "u:object_r:system_file:s0"
+else
+    LOGW "CHC Modes & Routines not supplied (drop RubinVersion38/39.apk under prebuilts/samsung/s9480zcx/system/priv-app/RubinVersion3[89]/); keeping the base intl app"
+fi
+unset RUBIN_DIR
 
 # Split packages (>=100 MiB) are staged by the dir copy above as
 # "<file>.000"/".00N" parts, but ADD_TO_WORK_DIR's per-file label pass skips
@@ -99,6 +144,11 @@ while IFS= read -r sub; do
         fi
         # SecMediaProvider is the donor's now; never drop its oat or its dex.
         if [ "$SKIP_SEC_MEDIA_PROVIDER" = "true" ] && [ "$app" = "SecMediaProvider" ]; then
+            continue
+        fi
+        # RubinVersion38/39 are handled by the generation-gated Rubin block; the
+        # base layout (ModesMHS / RubinVersion3x) is already cleaned there.
+        if [ "$app" = "RubinVersion38" ] || [ "$app" = "RubinVersion39" ]; then
             continue
         fi
         [ -d "$WORK_DIR/system/system/$sub/$app/oat" ] \

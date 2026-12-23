@@ -14,11 +14,11 @@ usable; only the policy gate that clears the forced size is disabled.
 --- a/smali_classes5/com/samsung/android/rune/CoreRune.smali
 +++ b/smali_classes5/com/samsung/android/rune/CoreRune.smali
 @@ -3267,7 +3267,7 @@
- 
+
      sput-boolean v6, Lcom/samsung/android/rune/CoreRune;->FW_RESOLUTION_POLICY_FOR_SHELL_TRANSITION:Z
- 
+
 -    sput-boolean v5, Lcom/samsung/android/rune/CoreRune;->FW_MULTI_RESOLUTION_POLICY:Z
 +    sput-boolean v6, Lcom/samsung/android/rune/CoreRune;->FW_MULTI_RESOLUTION_POLICY:Z
- 
+
      sput-boolean v5, Lcom/samsung/android/rune/CoreRune;->FW_DENSITY_MAPPING:Z
- 
+

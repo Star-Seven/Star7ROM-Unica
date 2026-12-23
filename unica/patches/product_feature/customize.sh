@@ -273,11 +273,11 @@ if ! $SOURCE_HAS_QHD_DISPLAY || [ "${BUILD_ONEUI_95:-false}" = "true" ]; then
             LOG "- Keeping CoreRune.FW_DYNAMIC_RESOLUTION_CONTROL at stock (native default resolution)"
         fi
         if [ "${BUILD_ONEUI_95:-false}" = "true" ]; then
-            # Settings changes resolution through setForcedDisplaySizeDensity,
-            # not a user-preferred display mode. With the stock policy gate on,
+            # Settings changes resolution through setForcedDisplaySizeDensity, not a
+            # user-preferred display mode. With the stock policy gate on,
             # WindowManagerService clears display_size_forced at every boot while
-            # keeping display_density_forced, which produces native QHD+ with
-            # FHD+ density (tiny fonts) until the user toggles resolution again.
+            # keeping display_density_forced: native QHD+ with the smaller FHD+ density
+            # (tiny fonts) until the user toggles the resolution again.
             APPLY_PATCH "system" "system/framework/framework.jar" "$SRC_DIR/unica/patches/product_feature/resolution/framework.jar/oneui95/0001-Disable-multi-resolution-policy.patch"
         fi
         if [ "${BUILD_ONEUI_95:-false}" != "true" ]; then
@@ -522,9 +522,17 @@ if [[ "$SOURCE_HFR_DEFAULT_REFRESH_RATE" != "$TARGET_HFR_DEFAULT_REFRESH_RATE" ]
 fi
 
 if [[ "$TARGET_DISPLAY_CUTOUT_TYPE" == "right" ]]; then
-    LOG_STEP_IN "- Applying right cutout patch"
-    APPLY_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" "$SRC_DIR/unica/patches/product_feature/cutout/SystemUI.apk/0001-Add-right-cutout-support.patch"
-    LOG_STEP_OUT
+    if [[ "${TARGET_ONEROM_STATUSBAR_CUTOUT:-false}" == "true" ]]; then
+        # The OneROM-style statusbar_cutout module owns the right punch hole
+        # padding. The new-algorithm patch used Intrinsics.checkNotNull, which
+        # the S948B SystemUI's R8-minified Kotlin stdlib does not ship, and
+        # boot-looped SystemUI (NoSuchMethodError in calculateLeftPadding).
+        LOG "- Right cutout handled by statusbar_cutout module (OneROM port)"
+    else
+        # 0001-Add-right-cutout-support.patch was removed with this fix; a
+        # right-cutout target must enable the statusbar_cutout module instead.
+        LOGW "TARGET_DISPLAY_CUTOUT_TYPE=right but TARGET_ONEROM_STATUSBAR_CUTOUT is not true: set it in target/<codename>/config.sh (the old cutout patch is gone)"
+    fi
 fi
 
 if [[ "$SOURCE_DVFS_CONFIG_NAME" != "$TARGET_DVFS_CONFIG_NAME" ]]; then

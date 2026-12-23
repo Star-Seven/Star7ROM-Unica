@@ -49,8 +49,8 @@
 # which is device-confirmed, records `mount ... netd.o ... bind` failing while
 # the `/bin` directory bind succeeds -- and the SELinux rule it would need lands
 # in `plat_sepolicy.cil`, which init ignores because `vendor/etc/selinux` ships
-# a `precompiled_sepolicy` covering neither it nor `vendor_sepolicy.cil`. A
-# directory bind needs no rule at all: init
+# a `precompiled_sepolicy` covering neither it nor `vendor_sepolicy.cil` (see
+# the boot-sound note in AGENTS.md). A directory bind needs no rule at all: init
 # already holds `mounton` on `system_file` dirs, and an APEX's /lib64 is
 # `system_file` (AOSP apex/com.android.media.swcodec-file_contexts: `(/.*)?` ->
 # system_file, `/lib(64)?(/.*)` -> system_lib_file, so only the *contents* are

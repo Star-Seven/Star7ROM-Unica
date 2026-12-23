@@ -64,6 +64,15 @@ BT_PATCHES=(
     # bytes).
     "3f2303d55e8600f8fd7bbba9fc0b00f9f85f02a9f65703a9f44f04a9fd030091ff0307d155d03bd5|3f2303d5bf2303d5c0035fd61f2003d5f85f02a9f65703a9f44f04a9fd030091ff0307d155d03bd5"
     "08a15e391f05007181000054f1f60594|08a15e391f05007104000014f1f60594"
+    # One UI 9.5 Beta 3 S948B (ZZLC/ZZLF share one lib, sha256
+    # 1cf91b20…): the pairing-clear gate that upstream 3arthur6 neutralises.
+    # This is the same `ldrb w8,[x20,#imm] / tbnz w8,#0 / mov w19,#1 /
+    # strb w19,[x20,#imm]` shape as the A16/A17 windows, but the field moved to
+    # #0x8d0 and the displacement to +0x90, so every older pattern misses and
+    # the stock "clear pairings on boot" step stayed live. Verified: the
+    # upstream API-36 FROM matches the stock lib, the TO does not, and this
+    # window is unique (1 hit, 0 already-patched).
+    "884263398804003733008052|884263392400001433008052"
 )
 
 for BT_PATCH in "${BT_PATCHES[@]}"; do

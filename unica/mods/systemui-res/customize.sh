@@ -1,9 +1,23 @@
-# Restore two SystemUI private attributes (stack_max_size, viewType) that the
-# 9.5 donor no longer packages; aapt2 aborts the SystemUI rebuild without them.
+# Restore two SystemUI private attributes that the 9.5 (s26u95) donor no longer
+# carries in its packaged resource table.
 #
-# Only write when a decoded layout actually references one of the two
-# attributes and the decoded tree lacks a definition for it; donors that ship
-# the definitions keep the decoded tree untouched.
+# res/layout/sec_ongoing_card_root_layout.xml sets app:stack_max_size on
+# CardStackView and res/layout/status_bar_expanded.xml sets app:viewType on
+# QSTouchAwareFrameLayout, but neither name survives in SystemUI's
+# resources.arsc (they are not packaged as public entries). aapt2 relinks every
+# resource when SystemUI is rebuilt, so it aborts with
+# "attribute xxx (aka com.android.systemui:xxx) not found". Declaring the two
+# attributes in a fresh res/values/attrs.xml gives aapt2 the definitions it
+# needs. The formats match the compiled layout values: stack_max_size is a
+# literal integer (TYPE_INT_DEC 0x3) and viewType carries the plugin class name
+# as a string (TYPE_STRING "com.android.systemui.plugins.qs.QS"). The public
+# resource ids stay pinned through the usual public.xml path.
+#
+# AGENTS.md's whole-class relocation rules forbid changing an already stable
+# image, so this only writes when a decoded layout actually references one of
+# the two attributes and the decoded tree lacks a definition for it. Donors
+# that ship the definitions (or never reference them) keep their decoded tree
+# untouched, byte-for-byte identical to the stock decode.
 
 SYSTEMUI="$APKTOOL_DIR/system_ext/priv-app/SystemUI/SystemUI.apk"
 ATTRS="$SYSTEMUI/res/values/attrs.xml"

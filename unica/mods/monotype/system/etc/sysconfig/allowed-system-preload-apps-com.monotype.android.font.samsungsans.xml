@@ -10,7 +10,7 @@
 
   SystemConfig reads every XML under /system/etc/sysconfig, so a standalone file
   is enough and avoids depending on the donor file's structure. Same mechanism as
-  unica/mods/reboothelper.
+  unica/mods/reboothelper (see AGENTS.md).
 -->
 <config>
     <allowed-system-preload package="com.monotype.android.font.samsungsans"/>

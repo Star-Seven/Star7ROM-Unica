@@ -53,7 +53,7 @@ index add868e..6823106 100644
 +++ b/smali/com/samsung/android/da/daagent/provider/WhiteListApps.smali
 @@ -2,166 +2,141 @@
  .super Ljava/lang/Object;
- .source "qb/118468558 c8ed57520aea29dca7f3de08ac19a6475e24ed970caa046f276a6620611f2f29"
+ .source "qb/118617712 c8ed57520aea29dca7f3de08ac19a6475e24ed970caa046f276a6620611f2f29"
  
 -
  # static fields

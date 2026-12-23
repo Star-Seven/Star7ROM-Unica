@@ -1,8 +1,18 @@
 #!/usr/bin/env bash
 #
-# Move Settings$Global out of framework.jar's full logical DEX 3 before the
-# dev-hide patch: classes3 sits at 65,536 method ids, and the hook's added
-# references would overflow the smali index. Runs before the smali patches.
+# Relocate Settings$Global out of the full logical DEX 3 before the dev-hide
+# patch is applied.
+#
+# framework.jar smali_classes3 is at exactly 65,536 method_ids (zero headroom),
+# so adding the hook's method references (ContentResolver.getPackageName,
+# HideDeveloperStatusUtils.shouldHideDevStatus) pushes the first new index to
+# 65,536, which smali cannot encode ("Unsigned short value out of range: 65536").
+# Move the whole class to a DEX with room. Cross-DEX refs are fine: class refs
+# encode a type index, not a method index (see AGENTS.md "DEX method ceiling").
+#
+# customise.sh runs before APPLY_SMALI_PATCHES in apply_modules.sh, so the move
+# lands before 0001-Introduce-HideDeveloperStatusUtils.patch (which targets
+# smali_classes6) is applied.
 
 FRAMEWORK_DIR="$APKTOOL_DIR/system/framework/framework.jar"
 SRC_SMALI="$FRAMEWORK_DIR/smali_classes3/android/provider/Settings\$Global.smali"
