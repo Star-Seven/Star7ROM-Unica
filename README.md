@@ -48,6 +48,8 @@ This tree is not standalone. It expects a Star7ROM (UN1CA) build environment wit
 
 - UN1CA build system — Salvo Giangreco and contributors, GPLv3.
 - EternityROM — Ocin4ever and contributors, GPLv3.
+- OneROM — DaDevMikey and contributors, GPLv3. Base of the `settings-unica` overlay and the `s26u95` source profile; see `NOTICE.md`.
+- facePort — Creeeeger. Recipe followed by the `faceunlock` module; see `NOTICE.md`.
 - Star7ROM — device port, One UI 9.5 adaptation and the following additions. See `NOTICE.md` and each `module.prop` for full per-module credits.
 
 The `unica/` tree is GPLv3, as is everything upstream it was derived from. Original copyright headers are preserved in place.

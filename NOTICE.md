@@ -13,6 +13,21 @@ Star7ROM adapts the UN1CA/EternityROM patch and module set to the Exynos9825 Gal
 - **EternityROM** — © Ocin4ever and contributors. GPLv3.
   <https://github.com/Ocin4ever/EternityROM>
 
+## Third-party ports
+
+- **OneROM** — © DaDevMikey and contributors. GPLv3.
+  <https://github.com/DaDevMikey/OneROM>
+  Pinned imports from its `seventeenqpr2` line (ledger in the main rom repo at
+  `docs/oneroom-imports.tsv`): the `settings-unica` native settings overlay
+  baseline, the `s26u95` source profile, the Chromium sandboxed-process
+  fallback backport, the OneROM-style `statusbar_cutout` port and the wallpaper
+  tilt effect.
+- **facePort** — © Creeeeger.
+  <https://github.com/Creeeeger/facePort>
+  The `faceunlock` module follows the `Creeeeger/facePort` recipe. facePort
+  carries no explicit license upstream, so its code is not vendored; the
+  module only reuses the recipe approach and the stock Samsung face stack.
+
 ## Module credits
 
 The per-module `module.prop` files list the original authors of each mod (e.g. deknox, keybox, pif and faceunlock carry upstream credits). Where a module was ported or extended for the One UI 9.5 base, the diff is part of Star7ROM's changes and stays under GPLv3.
