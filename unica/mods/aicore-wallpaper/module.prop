@@ -1,0 +1,4 @@
+id=aicore-wallpaper
+name=Weather wallpaper: restore aicore FEATURE_WALLPAPER + FEATURE_DOWNLOAD (in-place patch)
+author=Star7ROM
+description=Patches the donor SamsungAiCore.apk (same version, no cross-version swap) so the weather-wallpaper menu registers on any SoC: (1) every chipset entry in assets/versionConfig.json gains FEATURE_WALLPAPER, and (2) classes.dex NOPs the China ("CN") skip so FEATURE_DOWNLOAD/FEATURE_PFD_AWARE are always registered even on CHC builds (the CN unlock reference gates the menu on FEATURE_WALLPAPER + FEATURE_DOWNLOAD both being true). ZIP-level entry rewrite only, re-signed with the platform key. Idempotent; skips when the donor already registers both features. Model download is a separate step; the VisionModel stub is enough for the menu to appear.

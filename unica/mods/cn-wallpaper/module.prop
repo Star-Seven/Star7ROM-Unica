@@ -1,0 +1,4 @@
+id=cn-wallpaper
+name=China wallpaper providers (MuseWallpaper / weather wallpaper)
+author=Star7ROM
+description=Installs China-market wallpaper-editor provider APKs (MuseWallpaper, the weather-wallpaper provider) that the global 9.5 donor does not ship. Device-verified: adding com.samsung.android.musewallpaper brings back the "使用AI进行创作" group in 壁纸和风格→更换壁纸; the weather wallpaper entry needs its own provider package from the same source. Drop each provider's folder under prebuilts/samsung/cn_wallpaper/system/priv-app/ and rebuild; skips with a warning when absent.
