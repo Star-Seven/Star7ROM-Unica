@@ -31,7 +31,7 @@
 # silently survive.
 SOURCE_METADATA_AUTODETECT=true
 SOURCE_CODENAME="m3q"
-SOURCE_FIRMWARE="SM-S948B/OXM/S948BXXU7ZZLC"
+SOURCE_FIRMWARE="SM-S948B/OXM/S948BXXU7ZZLF"
 # The Note10 vendor still has hundreds of native ELF32 HAL objects, and an A17
 # system cannot supply AArch32. Keep the same last-32-bit-capable (A16) Samsung
 # firmware pin essi85.sh uses so _desixtification grafts the 32-bit layer in
@@ -47,7 +47,7 @@ MULTILIB_BUILD_API="36"
 # Samsung version strings are <PDA>/<CSC PDA>/<PDA>, three fields. This is the
 # value extract_fw.sh writes to .extracted and the one the validator compares
 # against with string equality, so a four-field form here can never match.
-SOURCE_BUILD_MARKER="S948BXXU7ZZLC/S948BOXM7ZZLC/S948BXXU7ZZLC"
+SOURCE_BUILD_MARKER="S948BXXU7ZZLF/S948BOXM7ZZLF/S948BXXU7ZZLF"
 SOURCE_BUILD_API="37"
 SOURCE_BUILD_RELEASE="17"
 SOURCE_API_LEVEL=37

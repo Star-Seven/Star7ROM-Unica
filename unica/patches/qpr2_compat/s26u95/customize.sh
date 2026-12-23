@@ -1,10 +1,12 @@
-# Android 17 assumes a GKI 5.x/6.x kernel; this device runs 4.14.356.
+# Android 17 assumes a GKI 5.x/6.x kernel; this device runs 4.14.356. See
+# scripts/internal/patch_legacy_kernel_compat.py for what each edit does and why
+# it is conditional on the original bytes.
 LOG_STEP_IN "- Applying legacy kernel compatibility patches"
 python3 "$SRC_DIR/scripts/internal/patch_legacy_kernel_compat.py" "$WORK_DIR" || exit 1
 LOG_STEP_OUT
 
 # cameraserver aborts when AIBinder_linkToDeath returns -ENOSYS, which this
-# device's binder always does.
+# device's binder always does. See scripts/internal/patch_a17_cameraserver.py.
 CAMERASERVER="$WORK_DIR/system/system/bin/cameraserver"
 if [ -f "$CAMERASERVER" ]; then
     LOG_STEP_IN "- Making cameraserver tolerate the legacy binder"

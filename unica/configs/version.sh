@@ -15,13 +15,13 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #
 
-ROM_VERSION="V2.1"
+ROM_VERSION="V2.2"
 
 # One UI 9.5 port constants. Kept next to ROM_VERSION because gen_config_file.sh
 # needs them before it sources any system image profile, and the port replaces
 # the profile wholesale rather than extending the target's own one.
 STAR7_ONEUI95_SYSTEM_IMAGE="s26u95"
-STAR7_ONEUI95_ROM_VERSION="V2.1-9.5-Beta3"
+STAR7_ONEUI95_ROM_VERSION="V2.2-9.5-Beta3.5"
 
 ROM_COMMIT="@$(git rev-parse --short HEAD)"
 if ! git diff --quiet --ignore-submodules=dirty -- || \
