@@ -1,0 +1,38 @@
+# NN runtime files (partition:path) installed from the staged S942B tree when
+# SAIV_LSI_RUNTIME=1. Paths are relative to the partition root; in the staged
+# tree the system partition sits under system/system/ (extract_fw.sh layout).
+# Only files actually present in the donor are installed; the rest are skipped.
+vendor:lib64/libsnap_vndk.so
+vendor:lib64/libsnap_compute.so
+vendor:lib64/libsnap_compute_wrapper.so
+vendor:lib64/libsnaplite_native.so
+vendor:lib64/libsnaplite_wrapper.so
+vendor:lib64/libenn_common_utils.so
+vendor:lib64/libenn_cpu_operators.so
+vendor:lib64/libenn_engine.so
+vendor:lib64/libenn_engine_lib.so
+vendor:lib64/libenn_model.so
+vendor:lib64/libenn_public_api_cpp.so
+vendor:lib64/libenn_public_api_cpp_lib.so
+vendor:lib64/libenn_user.samsung_slsi.so
+vendor:lib64/libenn_user_driver_cpu.so
+vendor:lib64/libenn_user_driver_gpu.so
+vendor:lib64/libenn_user_driver_gpu_lib.so
+vendor:lib64/libenn_user_driver_unified.so
+vendor:lib64/libenn_user_lib.so
+vendor:lib64/libenn_wrapper.so
+vendor:lib64/vendor.samsung.hardware.snap-V3-ndk.so
+vendor:lib64/vendor.samsung_slsi.hardware.enn_aidl-V1-ndk.so
+system:system/lib64/libHIDTSnapJNI.camera.samsung.so
+system:system/lib64/libeden_nn_on_system.so
+system:system/lib64/libeden_rt_stub.edensdk.samsung.so
+system:system/lib64/libenn_wrapper_system.so
+system:system/lib64/libneural.snap.samsung.so
+system:system/lib64/libsnap_aidl.snap.samsung.so
+system:system/lib64/vendor.samsung.hardware.snap-V3-ndk.so
+system:system/lib64/vendor.samsung_slsi.hardware.eden_runtime@1.0.so
+system:system/lib64/vendor.samsung_slsi.hardware.eden_runtime_aidl-V1-ndk.so
+system:system/lib64/vendor.samsung_slsi.hardware.enn_aux@1.0.so
+system:system/lib64/vendor.samsung_slsi.hardware.enn_aux_aidl-V1-ndk.so
+system:system/etc/public.libraries-edensdk.samsung.txt
+system:system/etc/public.libraries-snap.samsung.txt

@@ -1,0 +1,12 @@
+# Directories under /vendor/etc/saiv to overlay from the staged S942B tree.
+# Each entry is deleted in the work dir first, then re-added from the donor, so
+# the LSI set replaces whatever the source firmware carried for that subtree.
+# Override the list at build time with SAIV_LSI_MODELS (whitespace-separated).
+#
+# Default covers the current failing features:
+#  - db/fm            : object eraser / AI cutout (FM encoder/decoder .nnc)
+#  - db/ss_magnet     : Gallery document scan line detection (.nnc)
+#  - db/doc_rectifier : Gallery document rectifier (.info)
+image_understanding/db/fm
+image_understanding/db/ss_magnet
+image_understanding/db/doc_rectifier

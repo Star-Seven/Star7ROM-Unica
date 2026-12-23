@@ -1,0 +1,4 @@
+id=saiv_lsi
+name=LSI on-device AI stack (S942B NN models/runtime)
+author=Star7ROM
+description=Opt-in overlay of the Exynos 2600 (S26) LSI saiv model sets and NN runtime from a staged SM-S942B tree. The 9.5 donor (S948B) ships Qualcomm .dlc models that the exynos9825 vendor cannot map; this module swaps in the LSI .nnc/.tflite sets the Gallery scanner and object eraser actually load.
